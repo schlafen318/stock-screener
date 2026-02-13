@@ -32,6 +32,9 @@ env/
 *.swo
 *~
 
+# Claude Code
+.claude/settings.local.json
+
 # Data files (CSV exports and JSON debug files)
 data/*.csv
 data/*.json
