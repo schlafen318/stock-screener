@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Value Scanner - Valuation, Earnings & Technicals</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .nav {
+            padding: 15px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .nav a:hover {
+            text-decoration: underline;
+        }
+
+        .controls {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .controls button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .controls button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .controls button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .controls select {
+            padding: 10px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .mode-toggle {
+            display: flex;
+            gap: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #667eea;
+        }
+
+        .mode-toggle button {
+            padding: 10px 20px;
+            background: white;
+            color: #667eea;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .mode-toggle button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .mode-toggle button:hover:not(.active) {
+            background: #f0f0ff;
+        }
+
+        .portfolio-input {
+            display: none;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .portfolio-input.visible {
+            display: block;
+        }
+
+        .portfolio-input-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .portfolio-input-header h3 {
+            margin: 0;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .portfolio-select-section {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .portfolio-dropdown {
+            flex: 1;
+            max-width: 400px;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            background: white;
+            cursor: pointer;
+        }
+
+        .portfolio-dropdown:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .selected-portfolio-tickers {
+            background: #fff;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            font-family: monospace;
+            font-size: 0.9em;
+            color: #666;
+            max-height: 80px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .selected-portfolio-tickers.visible {
+            display: block;
+        }
+
+        .manage-portfolios-link {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9em;
+            margin-left: 15px;
+        }
+
+        .manage-portfolios-link:hover {
+            text-decoration: underline;
+        }
+
+        .file-name-display {
+            font-size: 0.85em;
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .portfolio-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .portfolio-actions button {
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .scan-portfolio-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+        }
+
+        .scan-portfolio-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .scan-portfolio-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .clear-portfolio-btn {
+            background: white;
+            color: #666;
+            border: 2px solid #e9ecef;
+        }
+
+        .clear-portfolio-btn:hover {
+            background: #f8f9fa;
+            border-color: #ccc;
+        }
+
+        .ticker-count {
+            font-size: 0.9em;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .scan-errors {
+            margin: 15px 30px;
+            padding: 15px;
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .scan-errors h4 {
+            margin: 0 0 10px 0;
+            color: #856404;
+        }
+
+        .scan-errors ul {
+            margin: 0;
+            padding-left: 20px;
+            color: #856404;
+        }
+
+        /* Portfolio-specific columns - hidden by default */
+        .portfolio-col {
+            display: none;
+        }
+
+        .portfolio-mode .portfolio-col {
+            display: table-cell;
+        }
+
+        .save-portfolio-input button {
+            padding: 8px 16px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9em;
+            transition: all 0.2s;
+        }
+
+        .save-portfolio-input button:hover {
+            background: #218838;
+        }
+
+        .save-portfolio-input button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .no-saved-portfolios {
+            color: #999;
+            font-style: italic;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            font-size: 1.2em;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            text-align: center;
+            padding: 20px;
+            margin: 20px;
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .results {
+            padding: 30px;
+            display: none;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .summary-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .summary-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+            font-size: 0.9em;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 10px 8px;
+            text-align: left;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+            font-size: 0.85em;
+        }
+
+        th:hover {
+            background: #5568d3;
+        }
+
+        th.sorted-asc::after {
+            content: ' ▲';
+        }
+
+        th.sorted-desc::after {
+            content: ' ▼';
+        }
+
+        td {
+            padding: 8px;
+            border-bottom: 1px solid #e9ecef;
+            white-space: nowrap;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+            cursor: pointer;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s;
+        }
+
+        tbody tr.selected {
+            background: linear-gradient(90deg, #667eea 0%, #667eea 4px, #e7f3ff 4px, #e7f3ff 100%) !important;
+        }
+
+        tbody tr.selected td:first-child {
+            padding-left: 19px;
+        }
+
+        .expanded-row {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .expanded-row td {
+            padding: 0 !important;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .expanded-content {
+            padding: 20px 30px;
+        }
+
+        .expanded-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .expanded-header h3 {
+            color: #333;
+            margin: 0;
+            font-size: 1.1em;
+        }
+
+        .expanded-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .dashboard-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .dashboard-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .analyze-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #28a745 0%, #20863d 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+        }
+
+        .close-expanded {
+            padding: 8px 15px;
+            background: #e9ecef;
+            color: #666;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .close-expanded:hover {
+            background: #dee2e6;
+            color: #333;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            height: 350px;
+            position: relative;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .legend-line {
+            width: 20px;
+            height: 3px;
+            border-radius: 2px;
+        }
+
+        .legend-line.parity { background: #000; }
+        .legend-line.mean { background: #667eea; border-style: dashed; }
+        .legend-line.median { background: #28a745; border-style: dashed; }
+
+        .category-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .category-developed {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .category-emerging {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .category-sectors {
+            background: #e7d4ff;
+            color: #6c2b9e;
+        }
+
+        .z-score {
+            font-weight: bold;
+        }
+
+        .z-score-positive {
+            color: #dc3545;
+        }
+
+        .z-score-negative {
+            color: #28a745;
+        }
+
+        .discount {
+            font-weight: 600;
+        }
+
+        .discount-positive {
+            color: #28a745;
+        }
+
+        .discount-negative {
+            color: #dc3545;
+        }
+
+        /* Group header styles */
+        .group-header th {
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            font-size: 0.85em;
+            padding: 8px 5px;
+            text-align: center;
+        }
+
+        .group-valuation {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%) !important;
+            color: #1565c0;
+            border-left: 2px solid #1565c0;
+            border-right: 2px solid #1565c0;
+        }
+
+        .group-earnings {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%) !important;
+            color: #2e7d32;
+            border-left: 2px solid #2e7d32;
+            border-right: 2px solid #2e7d32;
+        }
+
+        .group-technicals {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%) !important;
+            color: #e65100;
+            border-left: 2px solid #e65100;
+            border-right: 2px solid #e65100;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Value Scanner</h1>
+            <p>Valuation • Earnings • Technicals — Indices or Custom Portfolio vs MSCI World</p>
+            <p style="font-size: 0.95em; opacity: 0.85; margin-top: 8px;">💡 Click any row to expand the chart, then drill down to Comparables</p>
+        </div>
+
+        <div class="nav">
+            <a href="/">🏠 Home</a>
+            <a href="/analyze">🎯 Analysis</a>
+            <a href="/dashboard">📈 Comparables</a>
+            <a href="/settings">⚙️ Settings</a>
+        </div>
+
+        <div class="controls">
+            <div class="mode-toggle">
+                <button id="modeIndices" class="active" onclick="setMode('indices')">Preset Indices</button>
+                <button id="modePortfolio" onclick="setMode('portfolio')">Custom Portfolio</button>
+            </div>
+            <button onclick="runScan()" id="scanBtn">Scan Indices</button>
+            <select id="categoryFilter" onchange="filterResults()">
+                <option value="all">All Categories</option>
+                <option value="Developed Markets">Developed Markets</option>
+                <option value="Emerging Markets">Emerging Markets</option>
+                <option value="US Sectors">US Sectors</option>
+                <option value="Portfolio">Portfolio</option>
+            </select>
+            <span id="lastUpdated" style="margin-left: auto; color: #666;"></span>
+        </div>
+
+        <div class="portfolio-input" id="portfolioInput">
+            <div class="portfolio-input-header">
+                <h3>Select Portfolio to Scan</h3>
+            </div>
+            <div class="portfolio-select-section">
+                <select id="portfolioSelect" class="portfolio-dropdown" onchange="onPortfolioSelect()">
+                    <option value="">-- Select a saved portfolio --</option>
+                </select>
+                <span class="ticker-count" id="tickerCount">0 tickers</span>
+            </div>
+            <div class="selected-portfolio-tickers" id="selectedPortfolioTickers">
+                <!-- Shows tickers when portfolio is selected -->
+            </div>
+            <div class="portfolio-actions">
+                <button class="scan-portfolio-btn" onclick="runPortfolioScan()" id="scanPortfolioBtn">Scan Portfolio</button>
+                <a href="/settings" class="manage-portfolios-link">⚙️ Create & Manage Portfolios in Settings</a>
+            </div>
+        </div>
+
+        <div class="scan-errors" id="scanErrors">
+            <h4>⚠️ Some tickers could not be analyzed:</h4>
+            <ul id="errorList"></ul>
+        </div>
+
+        <div class="loading" id="loading" style="display: none;">
+            <div class="spinner"></div>
+            Scanning indices... This may take a few minutes.
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="results" id="results">
+            <div class="summary">
+                <div class="summary-card">
+                    <div class="summary-label">Total Indices</div>
+                    <div class="summary-value" id="totalCount">-</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Most Undervalued</div>
+                    <div class="summary-value" id="mostUndervalued" style="font-size: 1.2em;">-</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Most Overvalued</div>
+                    <div class="summary-value" id="mostOvervalued" style="font-size: 1.2em;">-</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-label">Avg Z-Score</div>
+                    <div class="summary-value" id="avgZScore">-</div>
+                </div>
+            </div>
+
+            <div class="table-container">
+            <table id="resultsTable">
+                <thead>
+                    <tr class="group-header">
+                        <th colspan="2"></th>
+                        <th colspan="5" class="group-valuation">📊 Valuation</th>
+                        <th colspan="2" class="group-valuation portfolio-col">📊 Valuation</th>
+                        <th colspan="2" class="group-earnings">💰 Earnings</th>
+                        <th colspan="2" class="group-technicals">📈 Technicals</th>
+                    </tr>
+                    <tr>
+                        <th onclick="sortTable('name')">Index</th>
+                        <th onclick="sortTable('category')">Category</th>
+                        <th onclick="sortTable('current_pe')">Current P/E</th>
+                        <th onclick="sortTable('current_relative_pe')">Rel P/E</th>
+                        <th onclick="sortTable('mean_relative_pe')">Hist Mean</th>
+                        <th onclick="sortTable('z_score')">Z-Score</th>
+                        <th onclick="sortTable('discount_to_mean')">vs Mean</th>
+                        <th onclick="sortTable('target_price')" class="portfolio-col">Target</th>
+                        <th onclick="sortTable('upside_pct')" class="portfolio-col">Upside</th>
+                        <th onclick="sortTable('eps_growth_5yr')">5Y EPS</th>
+                        <th onclick="sortTable('eps_revision_6m')">6M Rev</th>
+                        <th onclick="sortTable('dist_50d_ma')">vs 50D</th>
+                        <th onclick="sortTable('dist_200d_ma')">vs 200D</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsBody">
+                </tbody>
+            </table>
+            </div>
+
+            <!-- Chart is now shown inline in expanded rows -->
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+    <script>
+        let allData = [];
+        let filteredData = [];
+        let sortColumn = 'z_score';
+        let sortDirection = 'asc';
+        let indexChart = null;
+        let expandedRowIndex = null;  // Track which row is expanded
+        let currentMode = localStorage.getItem('scannerMode') || 'indices';
+
+        // Mode switching
+        function setMode(mode) {
+            currentMode = mode;
+            localStorage.setItem('scannerMode', mode);
+            
+            // Update toggle buttons
+            document.getElementById('modeIndices').classList.toggle('active', mode === 'indices');
+            document.getElementById('modePortfolio').classList.toggle('active', mode === 'portfolio');
+            
+            // Show/hide portfolio input
+            document.getElementById('portfolioInput').classList.toggle('visible', mode === 'portfolio');
+            
+            // Update scan button text
+            document.getElementById('scanBtn').textContent = mode === 'indices' ? 'Scan Indices' : 'Scan Indices';
+            document.getElementById('scanBtn').style.display = mode === 'indices' ? 'block' : 'none';
+            
+            // Hide errors when switching modes
+            document.getElementById('scanErrors').style.display = 'none';
+            
+            // Update category filter
+            const categoryFilter = document.getElementById('categoryFilter');
+            if (mode === 'portfolio') {
+                categoryFilter.value = 'all';
+            }
+            
+            // Toggle portfolio-specific columns
+            document.getElementById('resultsTable').classList.toggle('portfolio-mode', mode === 'portfolio');
+        }
+
+        // Initialize mode on page load
+        async function initializeMode() {
+            // Check for URL parameters (from Settings analyze button)
+            const urlParams = new URLSearchParams(window.location.search);
+            const tickersParam = urlParams.get('tickers');
+            const nameParam = urlParams.get('name');
+            
+            // DEBUG: Show what we received
+            alert('DEBUG: tickersParam=' + (tickersParam ? tickersParam.substring(0, 50) + '...' : 'null') + ', nameParam=' + nameParam);
+            
+            if (tickersParam) {
+                // We have tickers from URL - use them directly for scan
+                console.log('Using tickers from URL');
+                
+                // Switch to portfolio mode
+                setMode('portfolio');
+                await loadPortfolioDropdown();
+                
+                // Parse tickers and set them for scanning
+                selectedPortfolioTickers = tickersParam.split(',').map(t => t.trim()).filter(t => t);
+                console.log('Parsed tickers:', selectedPortfolioTickers);
+                
+                // Display the tickers
+                const tickersDiv = document.getElementById('selectedPortfolioTickers');
+                tickersDiv.innerHTML = `<strong>${nameParam || 'Custom'}:</strong> ${selectedPortfolioTickers.slice(0, 10).join(', ')}${selectedPortfolioTickers.length > 10 ? '...' : ''}`;
+                tickersDiv.classList.add('visible');
+                updateTickerCount();
+                
+                // Try to select the portfolio in dropdown if name matches
+                if (nameParam) {
+                    const portfolioIndex = loadedPortfolios.findIndex(p => p.name === nameParam);
+                    console.log('Portfolio index for', nameParam, ':', portfolioIndex);
+                    if (portfolioIndex >= 0) {
+                        document.getElementById('portfolioSelect').value = portfolioIndex;
+                    }
+                }
+                
+                // Auto-trigger scan after a delay
+                setTimeout(() => {
+                    console.log('Auto-triggering scan with', selectedPortfolioTickers.length, 'tickers');
+                    runPortfolioScan();
+                }, 800);
+                
+                // Clear URL params to avoid re-triggering on refresh
+                window.history.replaceState({}, document.title, window.location.pathname);
+            } else {
+                setMode(currentMode);
+                loadPortfolioDropdown();
+            }
+        }
+
+        // Store loaded portfolios from backend
+        let loadedPortfolios = [];
+        let selectedPortfolioTickers = [];
+
+        async function loadPortfolioDropdown() {
+            try {
+                const response = await fetch('/api/scanner/config');
+                const result = await response.json();
+                
+                // Extract portfolios from the config
+                // API returns { success: true, config: {...} }
+                loadedPortfolios = [];
+                
+                if (result.success && result.config) {
+                    for (const [name, data] of Object.entries(result.config)) {
+                        // Add all categories as selectable portfolios
+                        const tickers = data.map(item => item.ticker).filter(t => t);
+                        if (tickers.length > 0) {
+                            loadedPortfolios.push({ name, tickers });
+                        }
+                    }
+                }
+                
+                const select = document.getElementById('portfolioSelect');
+                select.innerHTML = '<option value="">-- Select a saved portfolio --</option>';
+                
+                if (loadedPortfolios.length === 0) {
+                    select.innerHTML += '<option value="" disabled>No portfolios found. Create one in Settings.</option>';
+                } else {
+                    loadedPortfolios.forEach((p, idx) => {
+                        select.innerHTML += `<option value="${idx}">${escapeHtml(p.name)} (${p.tickers.length} tickers)</option>`;
+                    });
+                }
+                
+                updateTickerCount();
+            } catch (error) {
+                console.error('Error loading portfolios:', error);
+            }
+        }
+
+        function onPortfolioSelect() {
+            const select = document.getElementById('portfolioSelect');
+            const idx = parseInt(select.value);
+            const tickersDiv = document.getElementById('selectedPortfolioTickers');
+            
+            if (isNaN(idx) || idx < 0 || idx >= loadedPortfolios.length) {
+                tickersDiv.classList.remove('visible');
+                selectedPortfolioTickers = [];
+                updateTickerCount();
+                return;
+            }
+            
+            const portfolio = loadedPortfolios[idx];
+            selectedPortfolioTickers = portfolio.tickers;
+            
+            // Display selected tickers
+            tickersDiv.innerHTML = selectedPortfolioTickers.join(', ');
+            tickersDiv.classList.add('visible');
+            updateTickerCount();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function updateTickerCount() {
+            document.getElementById('tickerCount').textContent = `${selectedPortfolioTickers.length} ticker${selectedPortfolioTickers.length !== 1 ? 's' : ''}`;
+        }
+
+        function clearPortfolioSelection() {
+            document.getElementById('portfolioSelect').value = '';
+            document.getElementById('selectedPortfolioTickers').classList.remove('visible');
+            document.getElementById('scanErrors').style.display = 'none';
+            selectedPortfolioTickers = [];
+            updateTickerCount();
+        }
+
+        function parseTickersFromCSV(content) {
+            const lines = content.split(/\r?\n/).filter(line => line.trim());
+            const tickers = [];
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                
+                // Split by comma (CSV format)
+                const parts = line.split(',').map(p => p.trim().replace(/^["']|["']$/g, ''));
+                
+                // Take first column (or entire line if no commas)
+                const ticker = parts[0];
+                
+                // Skip header-like rows
+                if (i === 0 && /^(ticker|symbol|stock|name|security)/i.test(ticker)) {
+                    continue;
+                }
+                
+                if (ticker && ticker.length > 0 && ticker.length < 30) {
+                    tickers.push(ticker);
+                }
+            }
+            
+            return tickers;
+        }
+
+        // Drag and drop handling
+        const fileUploadLabel = document.getElementById('fileUploadLabel');
+        
+        fileUploadLabel.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadLabel.classList.add('dragover');
+        });
+        
+        fileUploadLabel.addEventListener('dragleave', () => {
+            fileUploadLabel.classList.remove('dragover');
+        });
+        
+        fileUploadLabel.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadLabel.classList.remove('dragover');
+            
+            const file = e.dataTransfer.files[0];
+            if (file && (file.name.endsWith('.csv') || file.name.endsWith('.txt'))) {
+                document.getElementById('csvFileInput').files = e.dataTransfer.files;
+                handleFileUpload({ target: { files: [file] } });
+            }
+        });
+
+        // Portfolio scan
+        async function runPortfolioScan() {
+            if (selectedPortfolioTickers.length === 0) {
+                alert('Please select a portfolio first');
+                return;
+            }
+            
+            const tickers = selectedPortfolioTickers;
+            
+            if (tickers.length > 50) {
+                alert(`Too many tickers (${tickers.length}). Maximum is 50.`);
+                return;
+            }
+            
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('scanErrors').style.display = 'none';
+            document.getElementById('scanPortfolioBtn').disabled = true;
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/scan/portfolio', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ tickers: tickers })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    allData = result.data;
+                    
+                    // Show errors if any
+                    if (result.errors && result.errors.length > 0) {
+                        const errorList = document.getElementById('errorList');
+                        errorList.innerHTML = result.errors
+                            .map(e => `<li><strong>${e.ticker}</strong>: ${e.error}</li>`)
+                            .join('');
+                        document.getElementById('scanErrors').style.display = 'block';
+                    }
+                    
+                    filterResults();
+                    document.getElementById('lastUpdated').textContent = 
+                        `Last updated: ${new Date().toLocaleString()} (${result.successful}/${result.total} tickers)`;
+                } else {
+                    showError(result.error);
+                }
+            } catch (error) {
+                showError(`Error: ${error.message}. Make sure Bloomberg Terminal is running!`);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('scanPortfolioBtn').disabled = false;
+            }
+        }
+
+        async function runScan() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('scanBtn').disabled = true;
+
+            try {
+                const response = await fetch('http://localhost:5000/api/scan');
+                const result = await response.json();
+
+                if (result.success) {
+                    allData = result.data;
+                    filterResults();
+                    document.getElementById('lastUpdated').textContent = `Last updated: ${new Date().toLocaleString()}`;
+                } else {
+                    showError(result.error);
+                }
+            } catch (error) {
+                showError(`Error: ${error.message}. Make sure Bloomberg Terminal is running!`);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('scanBtn').disabled = false;
+            }
+        }
+
+        function filterResults() {
+            const category = document.getElementById('categoryFilter').value;
+
+            if (category === 'all') {
+                filteredData = [...allData];
+            } else {
+                filteredData = allData.filter(item => item.category === category);
+            }
+
+            sortAndDisplay();
+        }
+
+        function sortTable(column) {
+            if (sortColumn === column) {
+                sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortColumn = column;
+                sortDirection = 'asc';
+            }
+
+            sortAndDisplay();
+        }
+
+        function sortAndDisplay() {
+            // Sort
+            filteredData.sort((a, b) => {
+                let aVal = a[sortColumn];
+                let bVal = b[sortColumn];
+
+                if (typeof aVal === 'string') {
+                    return sortDirection === 'asc' ?
+                        aVal.localeCompare(bVal) :
+                        bVal.localeCompare(aVal);
+                } else {
+                    return sortDirection === 'asc' ?
+                        aVal - bVal :
+                        bVal - aVal;
+                }
+            });
+
+            displayResults();
+        }
+
+        function displayResults() {
+            // Reset expanded row tracking
+            expandedRowIndex = null;
+
+            // Update summary
+            document.getElementById('totalCount').textContent = filteredData.length;
+
+            if (filteredData.length > 0) {
+                const sorted = [...filteredData].sort((a, b) => a.z_score - b.z_score);
+                document.getElementById('mostUndervalued').textContent = sorted[0].name.substring(0, 20);
+                document.getElementById('mostOvervalued').textContent = sorted[sorted.length - 1].name.substring(0, 20);
+
+                const avgZ = filteredData.reduce((sum, item) => sum + item.z_score, 0) / filteredData.length;
+                document.getElementById('avgZScore').textContent = avgZ.toFixed(2);
+            }
+
+            // Update table
+            const tbody = document.getElementById('resultsBody');
+            tbody.innerHTML = '';
+
+            filteredData.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.dataset.index = index;
+                row.id = `row-${index}`;
+
+                const categoryClass = item.category.includes('Developed') ? 'category-developed' :
+                                     item.category.includes('Emerging') ? 'category-emerging' :
+                                     'category-sectors';
+
+                const zScoreClass = item.z_score < 0 ? 'z-score-negative' : 'z-score-positive';
+                const discountClass = item.discount_to_mean < 0 ? 'discount-positive' : 'discount-negative';
+
+                // Format EPS growth with color coding
+                const formatEpsGrowth = (growth) => {
+                    if (growth === null || growth === undefined) return '<span style="color: #999;">N/A</span>';
+                    const color = growth >= 0 ? '#28a745' : '#dc3545';
+                    const sign = growth >= 0 ? '+' : '';
+                    return `<span style="color: ${color}; font-weight: 600;">${sign}${growth.toFixed(1)}%</span>`;
+                };
+
+                const formatPrice = (price) => {
+                    if (price === null || price === undefined) return '<span style="color: #999;">N/A</span>';
+                    return `$${price.toFixed(2)}`;
+                };
+
+                const formatUpside = (upside) => {
+                    if (upside === null || upside === undefined) return '<span style="color: #999;">N/A</span>';
+                    const color = upside >= 0 ? '#28a745' : '#dc3545';
+                    const sign = upside >= 0 ? '+' : '';
+                    return `<span style="color: ${color}; font-weight: 600;">${sign}${upside.toFixed(1)}%</span>`;
+                };
+
+                // Format MA distance with color coding (positive = above MA, negative = below MA)
+                const formatMaDistance = (dist) => {
+                    if (dist === null || dist === undefined) return '<span style="color: #999;">N/A</span>';
+                    const color = dist >= 0 ? '#dc3545' : '#28a745';  // Red if above MA (extended), green if below (pulled back)
+                    const sign = dist >= 0 ? '+' : '';
+                    return `<span style="color: ${color}; font-weight: 600;">${sign}${dist.toFixed(1)}%</span>`;
+                };
+
+                row.innerHTML = `
+                    <td><strong>${item.name}</strong></td>
+                    <td><span class="category-badge ${categoryClass}">${item.category}</span></td>
+                    <td>${item.current_pe.toFixed(2)}x</td>
+                    <td>${item.current_relative_pe.toFixed(2)}x</td>
+                    <td>${item.mean_relative_pe.toFixed(2)}x</td>
+                    <td class="z-score ${zScoreClass}">${item.z_score.toFixed(2)}</td>
+                    <td class="discount ${discountClass}">${item.discount_to_mean > 0 ? '+' : ''}${item.discount_to_mean}%</td>
+                    <td class="portfolio-col">${formatPrice(item.target_price)}</td>
+                    <td class="portfolio-col">${formatUpside(item.upside_pct)}</td>
+                    <td>${formatEpsGrowth(item.eps_growth_5yr)}</td>
+                    <td>${formatEpsGrowth(item.eps_revision_6m)}</td>
+                    <td>${formatMaDistance(item.dist_50d_ma)}</td>
+                    <td>${formatMaDistance(item.dist_200d_ma)}</td>
+                `;
+
+                row.onclick = (e) => handleRowClick(item, index, e);
+
+                tbody.appendChild(row);
+            });
+
+            // Update sort indicators
+            document.querySelectorAll('th').forEach(th => {
+                th.classList.remove('sorted-asc', 'sorted-desc');
+            });
+
+            const sortedTh = Array.from(document.querySelectorAll('th')).find(th =>
+                th.textContent.toLowerCase().includes(sortColumn.replace('_', ' '))
+            );
+
+            if (sortedTh) {
+                sortedTh.classList.add(sortDirection === 'asc' ? 'sorted-asc' : 'sorted-desc');
+            }
+
+            document.getElementById('results').style.display = 'block';
+        }
+
+        function showError(message) {
+            document.getElementById('error').textContent = message;
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+        }
+
+        function handleRowClick(item, index, event) {
+            // Don't expand if clicking on a button inside the expanded row
+            if (event.target.closest('.expanded-content')) {
+                return;
+            }
+
+            // If clicking the same row that's expanded, collapse it
+            if (expandedRowIndex === index) {
+                collapseExpandedRow();
+                return;
+            }
+
+            // Collapse any existing expanded row
+            collapseExpandedRow();
+
+            // Expand this row
+            expandRow(item, index);
+        }
+
+        function expandRow(item, index) {
+            const clickedRow = document.getElementById(`row-${index}`);
+            if (!clickedRow) return;
+
+            // Mark row as selected
+            clickedRow.classList.add('selected');
+            expandedRowIndex = index;
+
+            // Create expanded row
+            const expandedRow = document.createElement('tr');
+            expandedRow.className = 'expanded-row';
+            expandedRow.id = 'expanded-row';
+
+            // Get column count for colspan
+            const colCount = clickedRow.children.length;
+
+            expandedRow.innerHTML = `
+                <td colspan="${colCount}">
+                    <div class="expanded-content">
+                        <div class="expanded-header">
+                            <h3>${item.name} - Relative P/E vs MSCI World (Last 5 Years)</h3>
+                            <div class="expanded-actions">
+                                <button class="analyze-btn" onclick="navigateToAnalysis('${item.ticker}')">
+                                    🎯 Valuation Analysis
+                                </button>
+                                <button class="dashboard-btn" onclick="navigateToDashboard('${item.ticker}', '${item.name.replace(/'/g, "\\'")}')">
+                                    📊 View Comparables →
+                                </button>
+                                <button class="close-expanded" onclick="collapseExpandedRow()">✕ Close</button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="indexChart"></canvas>
+                        </div>
+                        <div class="chart-legend">
+                            <span class="legend-item"><span class="legend-line parity"></span> Parity (1.0x)</span>
+                            <span class="legend-item"><span class="legend-line mean" style="border: 1px dashed #667eea;"></span> Mean: ${item.mean_relative_pe.toFixed(2)}x</span>
+                            <span class="legend-item"><span class="legend-line median" style="border: 1px dashed #28a745;"></span> Median: ${item.median_relative_pe.toFixed(2)}x</span>
+                        </div>
+                    </div>
+                </td>
+            `;
+
+            // Insert after clicked row
+            clickedRow.after(expandedRow);
+
+            // Render chart in the new canvas
+            renderInlineChart(item);
+
+            // Scroll to show expanded content
+            expandedRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function collapseExpandedRow() {
+            // Remove expanded row
+            const expandedRow = document.getElementById('expanded-row');
+            if (expandedRow) {
+                expandedRow.remove();
+            }
+
+            // Remove selection highlight
+            document.querySelectorAll('tbody tr').forEach(tr => tr.classList.remove('selected'));
+
+            // Destroy chart
+            if (indexChart) {
+                indexChart.destroy();
+                indexChart = null;
+            }
+
+            expandedRowIndex = null;
+        }
+
+        function navigateToAnalysis(ticker) {
+            // Navigate to Stock Analysis page with the index ticker
+            window.location.href = `/analyze?ticker=${encodeURIComponent(ticker)}`;
+        }
+
+        async function navigateToDashboard(ticker, name) {
+            // Fetch sector stocks first
+            try {
+                const stocksData = await fetchSectorStocks(ticker);
+
+                if (!stocksData || !stocksData.stocks || stocksData.stocks.length === 0) {
+                    alert('No stock mapping available for this index yet.\n\nYou can still analyze individual stocks on the Stock Analysis page.');
+                    return;
+                }
+
+                // Navigate to Comparables with sector context
+                const stocks = stocksData.stocks.join(',');
+                const url = `/dashboard?sector=${encodeURIComponent(ticker)}&name=${encodeURIComponent(name)}&tickers=${encodeURIComponent(stocks)}`;
+                window.location.href = url;
+
+            } catch (error) {
+                console.error('Navigation error:', error);
+                alert(`Error: ${error.message}\n\nThis index may not have stock mappings configured yet.`);
+            }
+        }
+
+        async function fetchSectorStocks(indexTicker) {
+            const response = await fetch(`http://localhost:5000/api/sector/${encodeURIComponent(indexTicker)}/stocks`);
+            const result = await response.json();
+
+            if (!result.success) {
+                throw new Error(result.error || 'Failed to fetch sector stocks');
+            }
+
+            return result;
+        }
+
+        function renderInlineChart(item) {
+            // Destroy existing chart
+            if (indexChart) {
+                indexChart.destroy();
+            }
+
+            // Generate labels (months back from present)
+            const labels = [];
+            const historyLength = item.history.length;
+            for (let i = historyLength; i > 0; i--) {
+                labels.push(`-${i}M`);
+            }
+
+            // Create chart
+            const ctx = document.getElementById('indexChart').getContext('2d');
+            indexChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Relative P/E',
+                        data: item.history,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true,
+                        pointRadius: 2,
+                        pointHoverRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: false
+                        },
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Relative P/E: ${context.parsed.y.toFixed(2)}x`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'Relative P/E (Index P/E ÷ MXWD P/E)'
+                            },
+                            grid: {
+                                color: function(context) {
+                                    if (Math.abs(context.tick.value - 1.0) < 0.01) {
+                                        return '#000';
+                                    }
+                                    return 'rgba(0, 0, 0, 0.1)';
+                                }
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Months from Present'
+                            },
+                            ticks: {
+                                maxTicksLimit: 12
+                            }
+                        }
+                    }
+                },
+                plugins: [{
+                    afterDraw: (chart) => {
+                        const ctx = chart.ctx;
+                        const yAxis = chart.scales.y;
+                        const xAxis = chart.scales.x;
+
+                        ctx.save();
+
+                        // Draw parity line at 1.0
+                        const parityY = yAxis.getPixelForValue(1.0);
+                        ctx.strokeStyle = '#000';
+                        ctx.lineWidth = 1.5;
+                        ctx.setLineDash([]);
+                        ctx.beginPath();
+                        ctx.moveTo(xAxis.left, parityY);
+                        ctx.lineTo(xAxis.right, parityY);
+                        ctx.stroke();
+
+                        // Draw mean line (blue dashed)
+                        const meanY = yAxis.getPixelForValue(item.mean_relative_pe);
+                        ctx.strokeStyle = '#667eea';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([5, 5]);
+                        ctx.beginPath();
+                        ctx.moveTo(xAxis.left, meanY);
+                        ctx.lineTo(xAxis.right, meanY);
+                        ctx.stroke();
+
+                        // Draw median line (green dashed)
+                        const medianY = yAxis.getPixelForValue(item.median_relative_pe);
+                        ctx.strokeStyle = '#28a745';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([5, 5]);
+                        ctx.beginPath();
+                        ctx.moveTo(xAxis.left, medianY);
+                        ctx.lineTo(xAxis.right, medianY);
+                        ctx.stroke();
+
+                        ctx.restore();
+                    }
+                }]
+            });
+        }
+
+        // Auto-run scan on page load
+        window.onload = async function() {
+            await initializeMode();
+            // Only auto-run for indices mode (if no URL params were processed)
+            const urlParams = new URLSearchParams(window.location.search);
+            if (currentMode === 'indices' && !urlParams.get('tickers')) {
+                // runScan(); // Uncomment to auto-scan on page load
+            }
+        };
+    </script>
+</body>
+</html>

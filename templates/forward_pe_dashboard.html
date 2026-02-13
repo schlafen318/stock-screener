@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comparables - Forward P/E Analysis</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .nav {
+            padding: 15px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .nav a:hover {
+            text-decoration: underline;
+        }
+
+        .sector-context {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #e0e7ff 0%, #e9d5ff 100%);
+            border-bottom: 2px solid #c7d2fe;
+            display: none;
+        }
+
+        .sector-context-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sector-info h3 {
+            color: #4c1d95;
+            font-size: 1.3em;
+            margin-bottom: 5px;
+        }
+
+        .sector-info p {
+            color: #6b21a8;
+            font-size: 0.95em;
+        }
+
+        .back-to-scanner {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .back-to-scanner:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-card .label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .chart-section {
+            padding: 30px;
+        }
+
+        .chart-title {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .chart-container {
+            margin-bottom: 40px;
+        }
+
+        .controls {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .company-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .company-checkbox {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .company-checkbox:hover {
+            background: #e9ecef;
+        }
+
+        .company-checkbox input {
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .footer {
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2em;
+            color: #667eea;
+        }
+
+        .download-section {
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-bottom: 3px solid #667eea;
+        }
+
+        .download-section h2 {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .download-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 0.9em;
+        }
+
+        .input-group select,
+        .input-group input {
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.2s;
+        }
+
+        .input-group select:focus,
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .download-button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .download-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .download-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-message {
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .status-message.loading {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+
+        .file-selector {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .file-selector h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .file-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .file-item.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .file-info {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .file-item.active .file-info {
+            color: rgba(255,255,255,0.8);
+        }
+
+        /* Relative P/E Section Styles */
+        .relative-pe-section {
+            display: none;
+            padding: 30px;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border-bottom: 3px solid #22c55e;
+        }
+
+        .relative-pe-section h2 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #166534;
+            font-weight: 700;
+        }
+
+        .relative-pe-section .subtitle {
+            color: #15803d;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+        }
+
+        .relative-pe-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .relative-pe-summary .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-align: center;
+            border-left: 4px solid #22c55e;
+        }
+
+        .relative-pe-summary .stat-card .label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .relative-pe-summary .stat-card .value {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #166534;
+        }
+
+        .relative-pe-table-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .relative-pe-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .relative-pe-table th {
+            background: #166534;
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            font-size: 0.9em;
+        }
+
+        .relative-pe-table th:hover {
+            background: #15803d;
+        }
+
+        .relative-pe-table th.sorted-asc::after {
+            content: ' ▲';
+        }
+
+        .relative-pe-table th.sorted-desc::after {
+            content: ' ▼';
+        }
+
+        .relative-pe-table td {
+            padding: 10px 15px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 0.9em;
+        }
+
+        .relative-pe-table tbody tr {
+            transition: background-color 0.2s;
+        }
+
+        .relative-pe-table tbody tr:hover {
+            background: #f0fdf4;
+            cursor: pointer;
+        }
+
+        .relative-pe-table tbody tr.selected {
+            background: linear-gradient(90deg, #22c55e 0%, #22c55e 4px, #dcfce7 4px, #dcfce7 100%);
+        }
+
+        .z-score-positive {
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        .z-score-negative {
+            color: #16a34a;
+            font-weight: 600;
+        }
+
+        .discount-positive {
+            color: #16a34a;
+            font-weight: 600;
+        }
+
+        .discount-negative {
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        .relative-pe-chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .relative-pe-chart-container h3 {
+            color: #166534;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .relative-chart-wrapper {
+            height: 400px;
+            position: relative;
+        }
+
+        .relative-pe-loading {
+            text-align: center;
+            padding: 40px;
+            color: #166534;
+        }
+
+        .relative-pe-loading .spinner {
+            border: 4px solid #dcfce7;
+            border-top: 4px solid #22c55e;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        .chart-legend-relative {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item-relative {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .legend-line-relative {
+            width: 20px;
+            height: 3px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Comparables - Forward P/E Analysis</h1>
+            <p>Interactive Dashboard - Bloomberg Data</p>
+        </div>
+
+        <div class="nav">
+            <a href="/">🏠 Home</a>
+            <a href="/analyze">🎯 Analysis</a>
+            <a href="/scanner">📊 Scanner</a>
+            <a href="/settings">⚙️ Settings</a>
+        </div>
+
+        <div class="sector-context" id="sectorContext">
+            <div class="sector-context-content">
+                <div class="sector-info">
+                    <h3 id="sectorName">Sector Analysis</h3>
+                    <p id="sectorDescription">Analyzing top holdings from sector drill-down</p>
+                </div>
+                <a href="/scanner" class="back-to-scanner">&larr; Back to Scanner</a>
+            </div>
+        </div>
+
+        <!-- Relative P/E Section - Shows stocks relative to sector index -->
+        <div class="relative-pe-section" id="relativePeSection">
+            <h2>📊 Relative P/E vs Sector Index</h2>
+            <p class="subtitle">Compare each stock's valuation relative to <span id="sectorIndexName">the sector</span> - sorted by Z-Score (most undervalued first)</p>
+            
+            <div class="relative-pe-loading" id="relativePeLoading">
+                <div class="spinner"></div>
+                Calculating relative P/E for stocks vs sector index...
+            </div>
+            
+            <div id="relativePeContent" style="display: none;">
+                <div class="relative-pe-summary">
+                    <div class="stat-card">
+                        <div class="label">Most Undervalued</div>
+                        <div class="value" id="relMostUndervalued">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Most Overvalued</div>
+                        <div class="value" id="relMostOvervalued">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Avg Z-Score</div>
+                        <div class="value" id="relAvgZScore">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="label">Stocks Analyzed</div>
+                        <div class="value" id="relStockCount">-</div>
+                    </div>
+                </div>
+                
+                <div class="relative-pe-table-container">
+                    <table class="relative-pe-table" id="relativePeTable">
+                        <thead>
+                            <tr>
+                                <th onclick="sortRelativePeTable('name')">Stock</th>
+                                <th onclick="sortRelativePeTable('current_pe')">Absolute P/E</th>
+                                <th onclick="sortRelativePeTable('current_relative_pe')">Rel P/E (vs Sector)</th>
+                                <th onclick="sortRelativePeTable('mean_relative_pe')">Historical Mean</th>
+                                <th onclick="sortRelativePeTable('z_score')">Z-Score</th>
+                                <th onclick="sortRelativePeTable('discount_to_mean')">Discount to Mean</th>
+                            </tr>
+                        </thead>
+                        <tbody id="relativePeTableBody">
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="relative-pe-chart-container">
+                    <h3>Relative P/E History (Last 5 Years)</h3>
+                    <div class="relative-chart-wrapper">
+                        <canvas id="relativePeChart"></canvas>
+                    </div>
+                    <div class="chart-legend-relative">
+                        <span class="legend-item-relative"><span class="legend-line-relative" style="background: #000;"></span> Parity (1.0x)</span>
+                        <span class="legend-item-relative"><span class="legend-line-relative" style="background: #22c55e; border: 1px dashed #22c55e;"></span> Group Mean</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="download-section">
+            <h2>Download Bloomberg Data</h2>
+            <div class="download-controls">
+                <div class="input-group">
+                    <label for="peType">P/E Type:</label>
+                    <select id="peType">
+                        <option value="forward_pe">Forward P/E (Best Estimate)</option>
+                        <option value="trailing_pe">Trailing P/E</option>
+                        <option value="pe_12m_fwd">Forward 12M P/E (Calculated)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="startDate">Start Date:</label>
+                    <input type="date" id="startDate" value="2019-01-01">
+                </div>
+                <div class="input-group">
+                    <label for="endDate">End Date:</label>
+                    <input type="date" id="endDate">
+                </div>
+                <div class="input-group">
+                    <label for="frequency">Frequency:</label>
+                    <select id="frequency">
+                        <option value="MONTHLY">Monthly</option>
+                        <option value="WEEKLY">Weekly</option>
+                        <option value="DAILY">Daily</option>
+                    </select>
+                </div>
+            </div>
+            <button class="download-button" onclick="downloadData()">Download from Bloomberg</button>
+            <div id="statusMessage" class="status-message"></div>
+
+            <div class="file-selector">
+                <h3>Available Datasets</h3>
+                <div id="fileList" class="file-list"></div>
+            </div>
+        </div>
+
+        <div class="stats-container" id="stats">
+            <div class="stat-card">
+                <div class="label">Companies</div>
+                <div class="value" id="stat-companies">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Date Range</div>
+                <div class="value" id="stat-dates" style="font-size: 1.2em;">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Data Points</div>
+                <div class="value" id="stat-points">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Avg P/E</div>
+                <div class="value" id="stat-avg">-</div>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <div class="chart-container">
+                <h2 class="chart-title">Forward P/E Over Time</h2>
+                <div id="timeSeriesChart" style="width: 100%; height: 600px;"></div>
+            </div>
+
+            <div class="chart-container">
+                <h2 class="chart-title">Current Forward P/E Comparison</h2>
+                <div id="barChart" style="width: 100%; height: 500px;"></div>
+            </div>
+
+            <div class="chart-container">
+                <h2 class="chart-title">P/E Distribution</h2>
+                <div id="boxPlot" style="width: 100%; height: 500px;"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label>Select Companies to Display:</label>
+                <div class="button-group">
+                    <button onclick="selectAllCompanies()">Select All</button>
+                    <button onclick="deselectAllCompanies()">Deselect All</button>
+                    <button onclick="updateCharts()">Update Charts</button>
+                </div>
+                <div class="company-grid" id="companyCheckboxes"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Data Source: Bloomberg Terminal | Field: BEST_PE_RATIO (Forward P/E) | Generated: 2026-01-12
+        </div>
+    </div>
+
+    <script>
+        let globalData = null;
+        let companies = [];
+
+        // Company name mapping
+        const companyNames = {
+            'MSFT US Equity': 'Microsoft',
+            'CRM US Equity': 'Salesforce',
+            'NOW US Equity': 'ServiceNow',
+            'ADBE US Equity': 'Adobe',
+            'ORCL US Equity': 'Oracle',
+            'SAP GY Equity': 'SAP',
+            'INTU US Equity': 'Intuit',
+            'WDAY US Equity': 'Workday',
+            'SHOP US Equity': 'Shopify',
+            'SNOW US Equity': 'Snowflake',
+            'ZM US Equity': 'Zoom',
+            'DDOG US Equity': 'Datadog',
+            'NET US Equity': 'Cloudflare',
+            'TEAM US Equity': 'Atlassian',
+            'ZS US Equity': 'Zscaler',
+            'OKTA US Equity': 'Okta',
+            'MDB US Equity': 'MongoDB',
+            'CRWD US Equity': 'CrowdStrike',
+            'PANW US Equity': 'Palo Alto',
+            'VEEV US Equity': 'Veeva'
+        };
+
+        // Load and parse CSV (default file)
+        async function loadData() {
+            try {
+                const response = await fetch('http://localhost:5000/api/load/software_saas_forward_pe_20260112_120658.csv');
+                const csvText = await response.text();
+
+                const lines = csvText.trim().split('\n');
+                const headers = lines[0].split(',');
+
+                // Get company names (all columns except Date)
+                companies = headers.slice(1);
+
+                const data = {
+                    dates: [],
+                    companies: {}
+                };
+
+                // Initialize arrays for each company
+                companies.forEach(company => {
+                    data.companies[company] = [];
+                });
+
+                // Parse data rows
+                for (let i = 1; i < lines.length; i++) {
+                    const values = lines[i].split(',');
+                    data.dates.push(values[0]);
+
+                    for (let j = 1; j < values.length; j++) {
+                        const value = values[j] === '' ? null : parseFloat(values[j]);
+                        data.companies[companies[j-1]].push(value);
+                    }
+                }
+
+                globalData = data;
+                return data;
+            } catch (error) {
+                console.error('Error loading default data:', error);
+                // Don't alert, just log - file list will show available files
+                return null;
+            }
+        }
+
+        // Calculate statistics
+        function calculateStats(data) {
+            let totalPoints = 0;
+            let sumPE = 0;
+            let count = 0;
+
+            companies.forEach(company => {
+                const values = data.companies[company].filter(v => v !== null && v > 0);
+                totalPoints += values.length;
+                values.forEach(v => {
+                    sumPE += v;
+                    count++;
+                });
+            });
+
+            const avgPE = count > 0 ? (sumPE / count).toFixed(2) : 0;
+            const dateRange = `${data.dates[0].substring(0, 7)} - ${data.dates[data.dates.length - 1].substring(0, 7)}`;
+
+            document.getElementById('stat-companies').textContent = companies.length;
+            document.getElementById('stat-dates').textContent = dateRange;
+            document.getElementById('stat-points').textContent = totalPoints.toLocaleString();
+            document.getElementById('stat-avg').textContent = avgPE;
+        }
+
+        // Create company checkboxes
+        function createCompanyCheckboxes() {
+            const container = document.getElementById('companyCheckboxes');
+            container.innerHTML = '';
+
+            companies.forEach(company => {
+                const div = document.createElement('div');
+                div.className = 'company-checkbox';
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.id = `cb-${company}`;
+                checkbox.value = company;
+                checkbox.checked = true;
+
+                const label = document.createElement('label');
+                label.htmlFor = `cb-${company}`;
+                label.textContent = companyNames[company] || company;
+                label.style.cursor = 'pointer';
+
+                div.appendChild(checkbox);
+                div.appendChild(label);
+                container.appendChild(div);
+            });
+        }
+
+        // Get selected companies
+        function getSelectedCompanies() {
+            return companies.filter(company => {
+                const checkbox = document.getElementById(`cb-${company}`);
+                return checkbox && checkbox.checked;
+            });
+        }
+
+        // Select/Deselect all companies
+        function selectAllCompanies() {
+            companies.forEach(company => {
+                const checkbox = document.getElementById(`cb-${company}`);
+                if (checkbox) checkbox.checked = true;
+            });
+            updateCharts();
+        }
+
+        function deselectAllCompanies() {
+            companies.forEach(company => {
+                const checkbox = document.getElementById(`cb-${company}`);
+                if (checkbox) checkbox.checked = false;
+            });
+            updateCharts();
+        }
+
+        // Create time series chart
+        function createTimeSeriesChart(data, selectedCompanies) {
+            const traces = selectedCompanies.map(company => {
+                return {
+                    x: data.dates,
+                    y: data.companies[company],
+                    name: companyNames[company] || company,
+                    type: 'scatter',
+                    mode: 'lines',
+                    line: { width: 2 },
+                    connectgaps: false
+                };
+            });
+
+            const layout = {
+                title: '',
+                xaxis: {
+                    title: 'Date',
+                    gridcolor: '#e9ecef'
+                },
+                yaxis: {
+                    title: 'Forward P/E Ratio',
+                    gridcolor: '#e9ecef'
+                },
+                hovermode: 'closest',
+                plot_bgcolor: '#f8f9fa',
+                paper_bgcolor: 'white',
+                legend: {
+                    orientation: 'h',
+                    y: -0.2
+                }
+            };
+
+            const config = {
+                responsive: true,
+                displayModeBar: true,
+                displaylogo: false
+            };
+
+            Plotly.newPlot('timeSeriesChart', traces, layout, config);
+        }
+
+        // Create bar chart of current values
+        function createBarChart(data, selectedCompanies) {
+            // Get company with current values
+            const companiesWithValues = selectedCompanies.map(company => {
+                const values = data.companies[company];
+                // Get last non-null value
+                for (let i = values.length - 1; i >= 0; i--) {
+                    if (values[i] !== null) {
+                        return {
+                            company: company,
+                            label: companyNames[company] || company,
+                            value: values[i]
+                        };
+                    }
+                }
+                return null;
+            }).filter(v => v !== null);
+
+            // Sort by value descending (highest P/E first)
+            companiesWithValues.sort((a, b) => b.value - a.value);
+
+            const companyLabels = companiesWithValues.map(c => c.label);
+            const currentValues = companiesWithValues.map(c => c.value);
+
+            const trace = {
+                x: companyLabels,
+                y: currentValues,
+                type: 'bar',
+                marker: {
+                    color: currentValues,
+                    colorscale: 'Viridis',
+                    showscale: true,
+                    colorbar: {
+                        title: 'P/E Ratio'
+                    }
+                }
+            };
+
+            const layout = {
+                title: '',
+                xaxis: {
+                    title: 'Company',
+                    tickangle: -45
+                },
+                yaxis: {
+                    title: 'Current Forward P/E',
+                    gridcolor: '#e9ecef'
+                },
+                plot_bgcolor: '#f8f9fa',
+                paper_bgcolor: 'white',
+                margin: {
+                    b: 120
+                }
+            };
+
+            const config = {
+                responsive: true,
+                displayModeBar: true,
+                displaylogo: false
+            };
+
+            Plotly.newPlot('barChart', [trace], layout, config);
+        }
+
+        // Create box plot
+        function createBoxPlot(data, selectedCompanies) {
+            const traces = [];
+
+            // Get latest P/E for each company to sort
+            const companiesWithLatest = selectedCompanies.map(company => {
+                const values = data.companies[company];
+                let latestValue = null;
+                for (let i = values.length - 1; i >= 0; i--) {
+                    if (values[i] !== null) {
+                        latestValue = values[i];
+                        break;
+                    }
+                }
+                return { company, latestValue };
+            });
+
+            // Sort by latest P/E descending (highest first)
+            companiesWithLatest.sort((a, b) => {
+                if (a.latestValue === null) return 1;
+                if (b.latestValue === null) return -1;
+                return b.latestValue - a.latestValue;
+            });
+
+            // Create box plots and overlay markers for each company
+            companiesWithLatest.forEach((item, index) => {
+                const company = item.company;
+                const allValues = data.companies[company].filter(v => v !== null);
+
+                // Box plot trace
+                traces.push({
+                    y: allValues,
+                    name: companyNames[company] || company,
+                    type: 'box',
+                    boxmean: false,
+                    boxpoints: false,
+                    x0: companyNames[company] || company,
+                    showlegend: false,
+                    marker: {
+                        color: '#667eea',
+                        opacity: 0.5
+                    },
+                    line: {
+                        color: '#667eea',
+                        width: 2
+                    }
+                });
+
+                // Find latest value
+                const values = data.companies[company];
+                let latestValue = null;
+                for (let i = values.length - 1; i >= 0; i--) {
+                    if (values[i] !== null) {
+                        latestValue = values[i];
+                        break;
+                    }
+                }
+
+                // Add latest value marker overlay
+                if (latestValue !== null) {
+                    traces.push({
+                        x: [companyNames[company] || company],
+                        y: [latestValue],
+                        mode: 'markers+text',
+                        type: 'scatter',
+                        name: 'Latest',
+                        marker: {
+                            size: 10,
+                            color: 'black',
+                            symbol: 'circle'
+                        },
+                        text: [latestValue.toFixed(1)],
+                        textposition: 'top center',
+                        textfont: {
+                            size: 11,
+                            color: 'black',
+                            family: 'Arial, sans-serif',
+                            weight: 'bold'
+                        },
+                        hovertemplate: 'Latest P/E: ' + latestValue.toFixed(2) + '<extra></extra>',
+                        showlegend: index === 0  // Only show legend for first marker
+                    });
+                }
+            });
+
+            const layout = {
+                title: '',
+                yaxis: {
+                    title: 'Forward P/E Ratio',
+                    gridcolor: '#e9ecef',
+                    range: [0, 100]
+                },
+                xaxis: {
+                    tickangle: -45
+                },
+                plot_bgcolor: '#f8f9fa',
+                paper_bgcolor: 'white',
+                showlegend: true,
+                legend: {
+                    x: 1,
+                    xanchor: 'right',
+                    y: 1
+                },
+                margin: {
+                    b: 120
+                }
+            };
+
+            const config = {
+                responsive: true,
+                displayModeBar: true,
+                displaylogo: false
+            };
+
+            Plotly.newPlot('boxPlot', traces, layout, config);
+        }
+
+        // Update all charts
+        function updateCharts() {
+            const selectedCompanies = getSelectedCompanies();
+
+            if (selectedCompanies.length === 0) {
+                alert('Please select at least one company');
+                return;
+            }
+
+            createTimeSeriesChart(globalData, selectedCompanies);
+            createBarChart(globalData, selectedCompanies);
+            createBoxPlot(globalData, selectedCompanies);
+        }
+
+        // Download data with custom tickers (for sector drill-down)
+        async function downloadDataWithCustomTickers(tickers) {
+            const statusMsg = document.getElementById('statusMessage');
+            statusMsg.className = 'status-message loading';
+            statusMsg.textContent = `Downloading data for ${tickers.length} stocks from Bloomberg Terminal... This may take a minute.`;
+
+            try {
+                const peType = 'forward_pe';
+                const today = new Date().toISOString().split('T')[0];
+                const fiveYearsAgo = new Date();
+                fiveYearsAgo.setFullYear(fiveYearsAgo.getFullYear() - 5);
+                const startDate = fiveYearsAgo.toISOString().split('T')[0];
+
+                const response = await fetch('http://localhost:5000/api/download', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        field: peType,
+                        start_date: startDate,
+                        end_date: today,
+                        frequency: 'MONTHLY',
+                        tickers: tickers
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    statusMsg.className = 'status-message success';
+                    statusMsg.textContent = `Success! Downloaded ${result.records} records for ${result.companies} companies.`;
+
+                    // Load the file that was just created
+                    await loadFileByName(result.filename);
+                } else {
+                    throw new Error(result.error || 'Download failed');
+                }
+
+            } catch (error) {
+                statusMsg.className = 'status-message error';
+                statusMsg.textContent = `Error: ${error.message}. Make sure Bloomberg Terminal is running!`;
+                console.error('Download error:', error);
+            }
+        }
+
+        // Download data from Bloomberg
+        async function downloadData() {
+            const button = document.querySelector('.download-button');
+            const statusMsg = document.getElementById('statusMessage');
+
+            button.disabled = true;
+            statusMsg.className = 'status-message loading';
+            statusMsg.textContent = 'Downloading data from Bloomberg Terminal... This may take a minute.';
+
+            try {
+                const peType = document.getElementById('peType').value;
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+                const frequency = document.getElementById('frequency').value;
+
+                const response = await fetch('http://localhost:5000/api/download', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        field: peType,
+                        start_date: startDate,
+                        end_date: endDate,
+                        frequency: frequency
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    statusMsg.className = 'status-message success';
+                    statusMsg.textContent = `Success! Downloaded ${result.records} records for ${result.companies} companies. Date range: ${result.date_range.start} to ${result.date_range.end}. File: ${result.filename}`;
+
+                    // Refresh file list and load new data
+                    await loadFileList();
+                    await loadFileByName(result.filename);
+                } else {
+                    statusMsg.className = 'status-message error';
+                    statusMsg.textContent = `Error: ${result.error}`;
+                }
+            } catch (error) {
+                statusMsg.className = 'status-message error';
+                statusMsg.textContent = `Error: ${error.message}. Make sure the Flask backend is running!`;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        // Load list of available files
+        async function loadFileList() {
+            try {
+                const response = await fetch('http://localhost:5000/api/files');
+                const result = await response.json();
+
+                const fileList = document.getElementById('fileList');
+                fileList.innerHTML = '';
+
+                if (result.success && result.files.length > 0) {
+                    result.files.forEach(file => {
+                        const fileItem = document.createElement('div');
+                        fileItem.className = 'file-item';
+                        fileItem.onclick = () => loadFileByName(file.filename);
+
+                        fileItem.innerHTML = `
+                            <div>
+                                <strong>${file.filename}</strong>
+                                <div class="file-info">Modified: ${file.modified} | Size: ${(file.size / 1024).toFixed(1)} KB</div>
+                            </div>
+                        `;
+
+                        fileList.appendChild(fileItem);
+                    });
+                } else {
+                    fileList.innerHTML = '<p>No data files found. Download data to get started!</p>';
+                }
+            } catch (error) {
+                console.error('Error loading file list:', error);
+            }
+        }
+
+        // Load data from a specific file
+        async function loadFileByName(filename) {
+            try {
+                const response = await fetch(`http://localhost:5000/api/load/${filename}`);
+                const csvText = await response.text();
+
+                // Parse CSV
+                const lines = csvText.trim().split('\n');
+                const headers = lines[0].split(',');
+                companies = headers.slice(1);
+
+                const data = {
+                    dates: [],
+                    companies: {}
+                };
+
+                companies.forEach(company => {
+                    data.companies[company] = [];
+                });
+
+                for (let i = 1; i < lines.length; i++) {
+                    const values = lines[i].split(',');
+                    data.dates.push(values[0]);
+
+                    for (let j = 1; j < values.length; j++) {
+                        const value = values[j] === '' ? null : parseFloat(values[j]);
+                        data.companies[companies[j-1]].push(value);
+                    }
+                }
+
+                globalData = data;
+
+                // Update UI
+                calculateStats(data);
+                createCompanyCheckboxes();
+                updateCharts();
+
+                // Mark file as active
+                document.querySelectorAll('.file-item').forEach(item => {
+                    item.classList.remove('active');
+                    if (item.textContent.includes(filename)) {
+                        item.classList.add('active');
+                    }
+                });
+
+            } catch (error) {
+                console.error('Error loading file:', error);
+                alert('Error loading file: ' + error.message);
+            }
+        }
+
+        // Initialize
+        async function init() {
+            // Set today's date as default end date
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('endDate').value = today;
+
+            // Check for sector drill-down parameters or custom portfolio
+            const urlParams = new URLSearchParams(window.location.search);
+            const sectorTicker = urlParams.get('sector');
+            const sectorName = urlParams.get('name');
+            const customTickers = urlParams.get('tickers');
+
+            if (sectorTicker && sectorName && customTickers) {
+                // Show sector context
+                document.getElementById('sectorContext').style.display = 'block';
+                document.getElementById('sectorName').textContent = sectorName;
+                document.getElementById('sectorDescription').textContent = `Analyzing top 10 holdings in ${sectorName}`;
+
+                // Auto-download data for this sector
+                const tickersArray = customTickers.split(',');
+                
+                // Fetch relative P/E data for stocks vs sector index (parallel with P/E download)
+                fetchRelativePeData(sectorTicker, tickersArray);
+                
+                // Download absolute P/E data
+                await downloadDataWithCustomTickers(tickersArray);
+                return;
+            } else if (customTickers) {
+                // Custom portfolio analysis (no sector, just tickers)
+                const portfolioName = sectorName || 'Custom Portfolio';
+                
+                // Show portfolio context
+                document.getElementById('sectorContext').style.display = 'block';
+                document.getElementById('sectorName').textContent = portfolioName;
+                
+                const tickersArray = customTickers.split(',').map(t => t.trim()).filter(t => t);
+                document.getElementById('sectorDescription').textContent = `Analyzing ${tickersArray.length} securities`;
+
+                // Download P/E data for custom tickers
+                await downloadDataWithCustomTickers(tickersArray);
+                return;
+            }
+
+            // Normal initialization
+            // Load file list first
+            await loadFileList();
+
+            // Try to load default data file
+            const data = await loadData();
+            if (data) {
+                calculateStats(data);
+                createCompanyCheckboxes();
+                updateCharts();
+            } else {
+                // If no default file, show message to user
+                const fileList = document.getElementById('fileList');
+                if (!fileList.hasChildNodes() || fileList.textContent.includes('No data files found')) {
+                    fileList.innerHTML = '<p style="color: #667eea; font-weight: 600;">Click "Download from Bloomberg" above to get started!</p>';
+                }
+            }
+        }
+
+        // ========================================
+        // RELATIVE P/E SECTION
+        // ========================================
+        
+        let relativePeData = [];
+        let relativePeDates = [];
+        let relativePeSortColumn = 'z_score';
+        let relativePeSortDirection = 'asc';
+        let relativePeChart = null;
+        let sectorIndexTicker = null;
+        
+        async function fetchRelativePeData(sectorIndex, tickers) {
+            sectorIndexTicker = sectorIndex;
+            
+            // Show loading state
+            document.getElementById('relativePeSection').style.display = 'block';
+            document.getElementById('relativePeLoading').style.display = 'block';
+            document.getElementById('relativePeContent').style.display = 'none';
+            document.getElementById('sectorIndexName').textContent = sectorIndex;
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/relative_pe/stocks', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        sector_index: sectorIndex,
+                        tickers: tickers
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    relativePeData = result.data;
+                    relativePeDates = result.dates || [];
+                    
+                    // Hide loading, show content
+                    document.getElementById('relativePeLoading').style.display = 'none';
+                    document.getElementById('relativePeContent').style.display = 'block';
+                    
+                    // Update UI
+                    updateRelativePeSummary();
+                    sortAndDisplayRelativePeTable();
+                    renderRelativePeChart();
+                } else {
+                    throw new Error(result.error || 'Failed to fetch relative P/E data');
+                }
+                
+            } catch (error) {
+                console.error('Relative P/E fetch error:', error);
+                document.getElementById('relativePeLoading').innerHTML = `
+                    <p style="color: #dc2626;">Error: ${error.message}</p>
+                    <p style="font-size: 0.9em; color: #666;">Make sure Bloomberg Terminal is running.</p>
+                `;
+            }
+        }
+        
+        function updateRelativePeSummary() {
+            if (relativePeData.length === 0) return;
+            
+            // Sort by z-score to find most undervalued/overvalued
+            const sorted = [...relativePeData].sort((a, b) => a.z_score - b.z_score);
+            
+            document.getElementById('relMostUndervalued').textContent = sorted[0].name;
+            document.getElementById('relMostOvervalued').textContent = sorted[sorted.length - 1].name;
+            
+            const avgZ = relativePeData.reduce((sum, item) => sum + item.z_score, 0) / relativePeData.length;
+            document.getElementById('relAvgZScore').textContent = avgZ.toFixed(2);
+            document.getElementById('relStockCount').textContent = relativePeData.length;
+        }
+        
+        function sortRelativePeTable(column) {
+            if (relativePeSortColumn === column) {
+                relativePeSortDirection = relativePeSortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                relativePeSortColumn = column;
+                relativePeSortDirection = 'asc';
+            }
+            sortAndDisplayRelativePeTable();
+        }
+        
+        function sortAndDisplayRelativePeTable() {
+            // Sort data
+            const sorted = [...relativePeData].sort((a, b) => {
+                let aVal = a[relativePeSortColumn];
+                let bVal = b[relativePeSortColumn];
+                
+                if (typeof aVal === 'string') {
+                    return relativePeSortDirection === 'asc' ?
+                        aVal.localeCompare(bVal) :
+                        bVal.localeCompare(aVal);
+                } else {
+                    return relativePeSortDirection === 'asc' ?
+                        aVal - bVal :
+                        bVal - aVal;
+                }
+            });
+            
+            // Render table
+            const tbody = document.getElementById('relativePeTableBody');
+            tbody.innerHTML = '';
+            
+            sorted.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.dataset.ticker = item.ticker;
+                
+                const zScoreClass = item.z_score < 0 ? 'z-score-negative' : 'z-score-positive';
+                const discountClass = item.discount_to_mean < 0 ? 'discount-positive' : 'discount-negative';
+                
+                row.innerHTML = `
+                    <td><strong>${item.name}</strong><br><span style="font-size: 0.8em; color: #666;">${item.ticker}</span></td>
+                    <td>${item.current_pe.toFixed(1)}x</td>
+                    <td>${item.current_relative_pe.toFixed(2)}x</td>
+                    <td>${item.mean_relative_pe.toFixed(2)}x</td>
+                    <td class="${zScoreClass}">${item.z_score.toFixed(2)}</td>
+                    <td class="${discountClass}">${item.discount_to_mean > 0 ? '+' : ''}${item.discount_to_mean.toFixed(1)}%</td>
+                `;
+                
+                row.onclick = () => highlightStockOnChart(item.ticker);
+                tbody.appendChild(row);
+            });
+            
+            // Update sort indicators
+            document.querySelectorAll('.relative-pe-table th').forEach(th => {
+                th.classList.remove('sorted-asc', 'sorted-desc');
+            });
+            
+            const headers = document.querySelectorAll('.relative-pe-table th');
+            const columnIndex = ['name', 'current_pe', 'current_relative_pe', 'mean_relative_pe', 'z_score', 'discount_to_mean'].indexOf(relativePeSortColumn);
+            if (columnIndex >= 0 && headers[columnIndex]) {
+                headers[columnIndex].classList.add(relativePeSortDirection === 'asc' ? 'sorted-asc' : 'sorted-desc');
+            }
+        }
+        
+        function renderRelativePeChart() {
+            if (relativePeChart) {
+                relativePeChart.destroy();
+            }
+            
+            const ctx = document.getElementById('relativePeChart').getContext('2d');
+            
+            // Generate month labels
+            const labels = [];
+            const historyLength = relativePeData[0]?.history?.length || 0;
+            for (let i = historyLength; i > 0; i--) {
+                labels.push(`-${i}M`);
+            }
+            
+            // Color palette for stocks
+            const colors = [
+                '#22c55e', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6',
+                '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16'
+            ];
+            
+            // Create datasets
+            const datasets = relativePeData.map((item, index) => ({
+                label: item.name,
+                data: item.history,
+                borderColor: colors[index % colors.length],
+                backgroundColor: 'transparent',
+                borderWidth: 2,
+                tension: 0.1,
+                pointRadius: 1,
+                pointHoverRadius: 5
+            }));
+            
+            // Calculate group mean for reference line
+            const groupMeans = [];
+            for (let i = 0; i < historyLength; i++) {
+                const values = relativePeData.map(item => item.history[i]).filter(v => v != null);
+                const mean = values.length > 0 ? values.reduce((a, b) => a + b, 0) / values.length : null;
+                groupMeans.push(mean);
+            }
+            
+            relativePeChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12,
+                                padding: 15,
+                                font: { size: 11 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.parsed.y.toFixed(2)}x`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Relative P/E (Stock P/E ÷ Sector P/E)'
+                            },
+                            grid: {
+                                color: function(context) {
+                                    if (Math.abs(context.tick.value - 1.0) < 0.01) {
+                                        return '#000';
+                                    }
+                                    return 'rgba(0, 0, 0, 0.1)';
+                                }
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Months from Present'
+                            },
+                            ticks: {
+                                maxTicksLimit: 12
+                            }
+                        }
+                    }
+                },
+                plugins: [{
+                    afterDraw: (chart) => {
+                        const ctx = chart.ctx;
+                        const yAxis = chart.scales.y;
+                        const xAxis = chart.scales.x;
+                        
+                        ctx.save();
+                        
+                        // Draw parity line at 1.0
+                        const parityY = yAxis.getPixelForValue(1.0);
+                        ctx.strokeStyle = '#000';
+                        ctx.lineWidth = 1.5;
+                        ctx.setLineDash([]);
+                        ctx.beginPath();
+                        ctx.moveTo(xAxis.left, parityY);
+                        ctx.lineTo(xAxis.right, parityY);
+                        ctx.stroke();
+                        
+                        // Draw group mean line
+                        const currentGroupMean = groupMeans[groupMeans.length - 1];
+                        if (currentGroupMean) {
+                            const meanY = yAxis.getPixelForValue(currentGroupMean);
+                            ctx.strokeStyle = '#22c55e';
+                            ctx.lineWidth = 2;
+                            ctx.setLineDash([5, 5]);
+                            ctx.beginPath();
+                            ctx.moveTo(xAxis.left, meanY);
+                            ctx.lineTo(xAxis.right, meanY);
+                            ctx.stroke();
+                        }
+                        
+                        ctx.restore();
+                    }
+                }]
+            });
+        }
+        
+        function highlightStockOnChart(ticker) {
+            // Update table row selection
+            document.querySelectorAll('.relative-pe-table tbody tr').forEach(row => {
+                row.classList.remove('selected');
+                if (row.dataset.ticker === ticker) {
+                    row.classList.add('selected');
+                }
+            });
+            
+            // Highlight line on chart
+            if (relativePeChart) {
+                relativePeChart.data.datasets.forEach((dataset, index) => {
+                    const item = relativePeData.find(d => d.ticker === ticker);
+                    if (item && dataset.label === item.name) {
+                        dataset.borderWidth = 4;
+                        dataset.pointRadius = 3;
+                    } else {
+                        dataset.borderWidth = 1;
+                        dataset.pointRadius = 0;
+                    }
+                });
+                relativePeChart.update();
+            }
+        }
+
+        // Load on page load
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

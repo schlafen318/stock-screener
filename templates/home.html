@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investment Analysis Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .header {
+            text-align: center;
+            padding: 50px 20px 30px;
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            color: rgba(255, 255, 255, 0.7);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px 30px 60px;
+        }
+
+        .workflow-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 900px) {
+            .workflow-grid {
+                grid-template-columns: 1fr;
+                max-width: 500px;
+                margin: 0 auto;
+            }
+        }
+
+        .workflow-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .workflow-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        /* CIO Workflow Card - Purple */
+        .card-cio {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .card-cio:hover {
+            border-color: rgba(102, 126, 234, 0.6);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.2);
+        }
+
+        .card-cio .card-icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .card-cio .card-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        /* ETF Card - Blue */
+        .card-etf {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(37, 99, 235, 0.15) 100%);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .card-etf:hover {
+            border-color: rgba(59, 130, 246, 0.6);
+            box-shadow: 0 20px 40px rgba(59, 130, 246, 0.2);
+        }
+
+        .card-etf .card-icon {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .card-etf .card-btn {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        /* Stock Card - Green */
+        .card-stock {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(22, 163, 74, 0.15) 100%);
+            border-color: rgba(34, 197, 94, 0.3);
+        }
+
+        .card-stock:hover {
+            border-color: rgba(34, 197, 94, 0.6);
+            box-shadow: 0 20px 40px rgba(34, 197, 94, 0.2);
+        }
+
+        .card-stock .card-icon {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        }
+
+        .card-stock .card-btn {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+        }
+
+        /* Portfolio Card - Orange/Amber */
+        .card-portfolio {
+            background: linear-gradient(135deg, rgba(251, 146, 60, 0.15) 0%, rgba(234, 88, 12, 0.15) 100%);
+            border-color: rgba(251, 146, 60, 0.3);
+        }
+
+        .card-portfolio:hover {
+            border-color: rgba(251, 146, 60, 0.6);
+            box-shadow: 0 20px 40px rgba(251, 146, 60, 0.2);
+        }
+
+        .card-portfolio .card-icon {
+            background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+        }
+
+        .card-portfolio .card-btn {
+            background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .card-description {
+            font-size: 0.95em;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .workflow-flow {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+
+        .workflow-flow-title {
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 12px;
+        }
+
+        .flow-steps {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .flow-step {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            white-space: nowrap;
+        }
+
+        .flow-arrow {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.9em;
+        }
+
+        .card-input-group {
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .card-input-group label {
+            display: block;
+            font-size: 0.9em;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 8px;
+        }
+
+        .card-input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            color: #fff;
+            font-size: 1em;
+            transition: all 0.2s;
+        }
+
+        .card-input-group input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .card-input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .card-btn {
+            width: 100%;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .card-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .card-btn .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: rgba(220, 38, 38, 0.2);
+            border: 1px solid rgba(220, 38, 38, 0.4);
+            color: #fca5a5;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .etf-info {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .etf-info-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #93c5fd;
+        }
+
+        .etf-info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .etf-info-label {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .etf-info-value {
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.9em;
+        }
+
+        .footer a {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            color: #fff;
+        }
+
+        .nav-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Investment Analysis Platform</h1>
+        <p>Comprehensive valuation analysis powered by Bloomberg data</p>
+    </div>
+
+    <div class="container">
+        <div class="workflow-grid">
+            <!-- CIO Workflow Card -->
+            <div class="workflow-card card-cio">
+                <div class="card-icon">🌍</div>
+                <h2 class="card-title">CIO Workflow</h2>
+                <p class="card-description">
+                    Start with a global macro view of MSCI World, scan sectors and countries for opportunities, then drill down to individual stocks.
+                </p>
+                
+                <div class="workflow-flow">
+                    <div class="workflow-flow-title">Workflow Steps</div>
+                    <div class="flow-steps">
+                        <span class="flow-step">MSCI World</span>
+                        <span class="flow-arrow">→</span>
+                        <span class="flow-step">Sector Scanner</span>
+                        <span class="flow-arrow">→</span>
+                        <span class="flow-step">Analysis</span>
+                        <span class="flow-arrow">→</span>
+                        <span class="flow-step">Comparables</span>
+                    </div>
+                </div>
+
+                <button class="card-btn" onclick="startCIOWorkflow()">
+                    Start CIO Workflow →
+                </button>
+            </div>
+
+            <!-- ETF Analysis Card -->
+            <div class="workflow-card card-etf">
+                <div class="card-icon">📊</div>
+                <h2 class="card-title">ETF Analysis</h2>
+                <p class="card-description">
+                    Enter any ETF ticker to analyze its underlying index and top holdings with relative valuation metrics.
+                </p>
+
+                <div class="workflow-flow">
+                    <div class="workflow-flow-title">Workflow Steps</div>
+                    <div class="flow-steps">
+                        <span class="flow-step">Enter ETF</span>
+                        <span class="flow-arrow">→</span>
+                        <span class="flow-step">Index Analysis</span>
+                        <span class="flow-arrow">→</span>
+                        <span class="flow-step">Holdings Scanner</span>
+                        <span class="flow-arrow">→</span>
+                        <span class="flow-step">Comparables</span>
+                    </div>
+                </div>
+
+                <div class="error-message" id="etfError"></div>
+                
+                <div class="etf-info" id="etfInfo">
+                    <div class="etf-info-title">ETF Details</div>
+                    <div class="etf-info-row">
+                        <span class="etf-info-label">Name:</span>
+                        <span class="etf-info-value" id="etfName">-</span>
+                    </div>
+                    <div class="etf-info-row">
+                        <span class="etf-info-label">Underlying Index:</span>
+                        <span class="etf-info-value" id="etfIndex">-</span>
+                    </div>
+                    <div class="etf-info-row">
+                        <span class="etf-info-label">Top Holdings:</span>
+                        <span class="etf-info-value" id="etfHoldingsCount">-</span>
+                    </div>
+                </div>
+
+                <div class="card-input-group">
+                    <label for="etfTicker">ETF Ticker</label>
+                    <input type="text" id="etfTicker" placeholder="e.g., SPY, QQQ, IWM, EEM" maxlength="20">
+                </div>
+
+                <button class="card-btn" id="etfBtn" onclick="analyzeETF()">
+                    <span id="etfBtnText">Analyze ETF →</span>
+                </button>
+            </div>
+
+            <!-- Single Stock Card -->
+            <div class="workflow-card card-stock">
+                <div class="card-icon">📈</div>
+                <h2 class="card-title">Single Stock Analysis</h2>
+                <p class="card-description">
+                    Direct valuation analysis for any stock with bear/base/bull case price targets based on P/E and EPS projections.
+                </p>
+
+                <div class="workflow-flow">
+                    <div class="workflow-flow-title">Analysis Includes</div>
+                    <div class="flow-steps">
+                        <span class="flow-step">P/E History</span>
+                        <span class="flow-step">EPS Growth</span>
+                        <span class="flow-step">Price Targets</span>
+                    </div>
+                </div>
+
+                <div class="card-input-group">
+                    <label for="stockTicker">Stock Ticker</label>
+                    <input type="text" id="stockTicker" placeholder="e.g., NVDA, AAPL, 2330.TT" maxlength="20">
+                </div>
+
+                <button class="card-btn" onclick="analyzeStock()">
+                    Analyze Stock →
+                </button>
+            </div>
+
+            <!-- Portfolio Analysis Card -->
+            <div class="workflow-card card-portfolio">
+                <div class="card-icon">💼</div>
+                <h2 class="card-title">Portfolio Analysis</h2>
+                <p class="card-description">
+                    Compare relative valuations across a custom group of stocks. Create and manage portfolios in Settings.
+                </p>
+
+                <div class="workflow-flow">
+                    <div class="workflow-flow-title">Analysis Includes</div>
+                    <div class="flow-steps">
+                        <span class="flow-step">Relative P/E</span>
+                        <span class="flow-step">EPS Growth</span>
+                        <span class="flow-step">Technical Levels</span>
+                    </div>
+                </div>
+
+                <div class="card-input-group" style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center;">
+                    <p style="color: rgba(255,255,255,0.6); text-align: center; margin-bottom: 15px;">
+                        Create portfolios in Settings, then analyze them with one click.
+                    </p>
+                </div>
+
+                <button class="card-btn" onclick="goToSettings()">
+                    ⚙️ Manage Portfolios →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="nav-links">
+            <a href="/analyze">🎯 Analysis</a>
+            <a href="/scanner">📊 Scanner</a>
+            <a href="/settings">⚙️ Settings</a>
+        </div>
+        <p style="margin-top: 20px;">Data Source: Bloomberg Terminal</p>
+    </div>
+
+    <script>
+        // Store ETF data for navigation
+        let etfData = null;
+
+        function startCIOWorkflow() {
+            window.location.href = '/analyze?workflow=cio';
+        }
+
+        function analyzeStock() {
+            const ticker = document.getElementById('stockTicker').value.trim();
+            if (!ticker) {
+                alert('Please enter a stock ticker');
+                return;
+            }
+            window.location.href = `/analyze?ticker=${encodeURIComponent(ticker)}`;
+        }
+
+        async function analyzeETF() {
+            const ticker = document.getElementById('etfTicker').value.trim();
+            if (!ticker) {
+                showETFError('Please enter an ETF ticker');
+                return;
+            }
+
+            const btn = document.getElementById('etfBtn');
+            const btnText = document.getElementById('etfBtnText');
+            
+            // Show loading state
+            btn.disabled = true;
+            btnText.innerHTML = '<div class="spinner"></div> Validating ETF...';
+            hideETFError();
+            hideETFInfo();
+
+            try {
+                const response = await fetch('/api/etf/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ ticker: ticker })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    etfData = result;
+                    
+                    // Show ETF info
+                    document.getElementById('etfName').textContent = result.etf_name || ticker;
+                    document.getElementById('etfIndex').textContent = result.index_name || result.index_ticker || 'N/A';
+                    document.getElementById('etfHoldingsCount').textContent = `${result.holdings?.length || 0} stocks`;
+                    document.getElementById('etfInfo').style.display = 'block';
+                    
+                    // Update button to proceed
+                    btnText.textContent = 'Continue to Analysis →';
+                    btn.disabled = false;
+                    btn.onclick = proceedWithETF;
+                } else {
+                    showETFError(result.error || 'Failed to analyze ETF');
+                    btn.disabled = false;
+                    btnText.textContent = 'Analyze ETF →';
+                }
+            } catch (error) {
+                showETFError(`Error: ${error.message}. Make sure Bloomberg Terminal is running.`);
+                btn.disabled = false;
+                btnText.textContent = 'Analyze ETF →';
+            }
+        }
+
+        function proceedWithETF() {
+            if (!etfData) return;
+            
+            // Navigate to analysis page with ETF workflow
+            const indexTicker = etfData.index_ticker || etfData.etf_ticker;
+            const holdings = etfData.holdings?.map(h => h.ticker).join(',') || '';
+            const etfName = encodeURIComponent(etfData.etf_name || etfData.etf_ticker);
+            
+            window.location.href = `/analyze?ticker=${encodeURIComponent(indexTicker)}&workflow=etf&etf_name=${etfName}&holdings=${encodeURIComponent(holdings)}`;
+        }
+
+        function showETFError(message) {
+            const errorEl = document.getElementById('etfError');
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+        }
+
+        function hideETFError() {
+            document.getElementById('etfError').style.display = 'none';
+        }
+
+        function hideETFInfo() {
+            document.getElementById('etfInfo').style.display = 'none';
+        }
+
+        // Handle Enter key for inputs
+        document.getElementById('etfTicker').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') analyzeETF();
+        });
+
+        document.getElementById('stockTicker').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') analyzeStock();
+        });
+
+        function goToSettings() {
+            window.location.href = '/settings';
+        }
+    </script>
+</body>
+</html>

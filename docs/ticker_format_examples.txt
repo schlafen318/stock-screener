@@ -1,0 +1,53 @@
+International Ticker Format Support
+===================================
+
+The stock analysis tool now supports international stocks. Here are examples:
+
+US STOCKS:
+  AAPL      → AAPL US Equity
+  MSFT      → MSFT US Equity
+  NVDA      → NVDA US Equity
+
+TAIWAN (.TT or .TW):
+  2330.TT   → 2330 TT Equity (TSMC)
+  2454.TT   → 2454 TT Equity (MediaTek)
+
+HONG KONG (.HK):
+  9988.HK   → 9988 HK Equity (Alibaba)
+  700.HK    → 700 HK Equity (Tencent)
+  3690.HK   → 3690 HK Equity (Meituan)
+
+JAPAN (.JP or .T):
+  7203.JP   → 7203 JP Equity (Toyota)
+  6758.T    → 6758 JP Equity (Sony)
+
+SOUTH KOREA (.KS):
+  005930.KS → 005930 KS Equity (Samsung)
+
+UK (.L):
+  BP.L      → BP LN Equity
+  VOD.L     → VOD LN Equity (Vodafone)
+
+GERMANY (.DE):
+  SAP.DE    → SAP GR Equity
+  VOW3.DE   → VOW3 GR Equity (Volkswagen)
+
+FRANCE (.PA):
+  MC.PA     → MC FP Equity (LVMH)
+
+SWITZERLAND (.SW):
+  NESN.SW   → NESN SW Equity (Nestle)
+  NOVN.SW   → NOVN SW Equity (Novartis)
+
+AUSTRALIA (.AX):
+  BHP.AX    → BHP AU Equity
+  CBA.AX    → CBA AU Equity
+
+CHINA (.SS Shanghai, .SZ Shenzhen):
+  600519.SS → 600519 CH Equity (Moutai)
+  000858.SZ → 000858 CH Equity
+
+You can also enter the full Bloomberg ticker directly:
+  2330 TT Equity
+  AAPL US Equity
+  NESN SW Equity

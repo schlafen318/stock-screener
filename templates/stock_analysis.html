@@ -1,0 +1,3152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Single Security Analysis - Bear/Base/Bull Cases</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .nav {
+            padding: 15px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .nav a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .nav a:hover {
+            text-decoration: underline;
+        }
+
+        .cio-workflow {
+            padding: 25px 30px;
+            background: linear-gradient(135deg, #e0e7ff 0%, #e9d5ff 100%);
+            border-bottom: 2px solid #c7d2fe;
+            text-align: center;
+        }
+
+        .cio-workflow h3 {
+            color: #4c1d95;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .cio-workflow p {
+            color: #6b21a8;
+            margin-bottom: 15px;
+        }
+
+        .workflow-button {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .workflow-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .breadcrumb {
+            padding: 10px 30px;
+            background: #fff;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 0.9em;
+            color: #666;
+            display: none;
+        }
+
+        .breadcrumb a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .breadcrumb span {
+            margin: 0 5px;
+        }
+
+        .next-step {
+            margin-top: 30px;
+            padding: 20px;
+            background: #e7f3ff;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+            text-align: center;
+        }
+
+        .next-step h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .next-step-button {
+            padding: 12px 30px;
+            font-size: 1.1em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .next-step-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .input-section {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .ticker-input {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .ticker-input input {
+            flex: 1;
+            padding: 15px;
+            font-size: 1.2em;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            text-transform: uppercase;
+        }
+
+        .ticker-input input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .ticker-input button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .ticker-input button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .ticker-input button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2em;
+            color: #667eea;
+            display: none;
+        }
+
+        .error {
+            text-align: center;
+            padding: 20px;
+            margin: 20px;
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .results {
+            padding: 30px;
+            display: none;
+        }
+
+        .current-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .metric-value.positive {
+            color: #28a745;
+        }
+
+        .metric-value.negative {
+            color: #dc3545;
+        }
+
+        .eps-comparison {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .eps-comparison h3 {
+            margin-bottom: 20px;
+            color: #333;
+            text-align: center;
+        }
+
+        .eps-methods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .eps-method-card {
+            background: white;
+            border: 3px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .eps-method-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .eps-method-card h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .eps-method-card.selected h4::before {
+            content: "✓";
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 20px;
+            font-size: 0.9em;
+        }
+
+        .eps-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .eps-row:last-child {
+            border-bottom: none;
+        }
+
+        .eps-row-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .eps-row-value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .eps-input-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .eps-input-row:last-child {
+            border-bottom: none;
+        }
+
+        .eps-input-row input {
+            width: 80px;
+            padding: 6px 8px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 0.9em;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .eps-input-row input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .eps-input-suffix {
+            margin-left: 5px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .price-targets {
+            margin-top: 30px;
+        }
+
+        .price-targets h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .targets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .target-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .target-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .target-card.bear {
+            border-color: #dc3545;
+        }
+
+        .target-card.base {
+            border-color: #667eea;
+        }
+
+        .target-card.bull {
+            border-color: #28a745;
+        }
+
+        .target-card.consensus {
+            border-color: #ffc107;
+        }
+
+        .target-card.custom {
+            border-color: #17a2b8;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%);
+        }
+
+        .custom-pe-input {
+            width: 80px;
+            padding: 8px 10px;
+            border: 2px solid #17a2b8;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: bold;
+            text-align: center;
+            color: #17a2b8;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .custom-pe-input:focus {
+            outline: none;
+            border-color: #0056b3;
+            box-shadow: 0 0 8px rgba(23, 162, 184, 0.3);
+        }
+
+        .custom-pe-input::placeholder {
+            color: #adb5bd;
+            font-weight: normal;
+        }
+
+        .custom-save-btn {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            margin-top: 8px;
+            transition: all 0.3s;
+        }
+
+        .custom-save-btn:hover {
+            background: #138496;
+        }
+
+        .custom-saved-indicator {
+            font-size: 0.8em;
+            color: #28a745;
+            margin-left: 8px;
+            display: none;
+        }
+
+        .target-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .target-card.bear .target-title {
+            color: #dc3545;
+        }
+
+        .target-card.base .target-title {
+            color: #667eea;
+        }
+
+        .target-card.bull .target-title {
+            color: #28a745;
+        }
+
+        .target-card.consensus .target-title {
+            color: #ffc107;
+        }
+
+        .target-detail {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .target-detail:last-child {
+            border-bottom: none;
+        }
+
+        .target-detail-label {
+            color: #666;
+        }
+
+        .target-detail-value {
+            font-weight: bold;
+        }
+
+        .target-eps-label {
+            font-size: 0.75em;
+            color: #999;
+            font-style: italic;
+        }
+
+        .upside {
+            color: #28a745;
+        }
+
+        .downside {
+            color: #dc3545;
+        }
+
+        .pe-stats {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+
+        .pe-stats h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .pe-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .pe-stat.pe-current {
+            border: 2px solid #667eea;
+            position: relative;
+        }
+
+        .pe-stat.pe-current.undervalued {
+            border-color: #28a745;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        }
+
+        .pe-stat.pe-current.overvalued {
+            border-color: #dc3545;
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        }
+
+        .pe-stat.pe-current.fair {
+            border-color: #ffc107;
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+        }
+
+        .pe-stat-status {
+            font-size: 0.75em;
+            font-weight: 600;
+            margin-top: 5px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .pe-current.undervalued .pe-stat-status {
+            background: #28a745;
+            color: white;
+        }
+
+        .pe-current.overvalued .pe-stat-status {
+            background: #dc3545;
+            color: white;
+        }
+
+        .pe-current.fair .pe-stat-status {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .pe-stat {
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .pe-stat-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .pe-stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .eps-growth-viz {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .eps-growth-viz h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            position: relative;
+            height: 350px;
+        }
+
+        .chart-description {
+            margin-top: 10px;
+            padding: 15px;
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+            font-size: 0.9em;
+            color: #333;
+        }
+
+        .median-highlight {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #28a745;
+            color: white;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .debug-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 5px;
+            font-size: 0.9em;
+            font-family: monospace;
+        }
+
+        .eps-breakdown {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .eps-breakdown h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .eps-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .eps-section h4 {
+            margin-bottom: 15px;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .eps-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .eps-item:last-child {
+            border-bottom: none;
+        }
+
+        .eps-label {
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .eps-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .eps-formula {
+            margin-top: 5px;
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            font-size: 0.85em;
+            color: #666;
+            font-family: 'Courier New', monospace;
+        }
+
+        .eps-note {
+            margin-top: 5px;
+            font-size: 0.85em;
+            color: #999;
+            font-style: italic;
+        }
+
+        .tooltip-container {
+            position: relative;
+            display: inline-block;
+            margin-left: 5px;
+        }
+
+        .tooltip-icon {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 16px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: help;
+        }
+
+        .tooltip-text {
+            visibility: hidden;
+            width: 300px;
+            background-color: #333;
+            color: #fff;
+            text-align: left;
+            border-radius: 8px;
+            padding: 12px;
+            position: absolute;
+            z-index: 1000;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -150px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.85em;
+            line-height: 1.4;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .tooltip-text::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #333 transparent transparent transparent;
+        }
+
+        .tooltip-container:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .tooltip-text strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* MA Analysis Section */
+        .ma-analysis {
+            margin-top: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e8f4f8 100%);
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid #17a2b8;
+        }
+
+        .ma-analysis h3 {
+            color: #0c5460;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ma-current-signals {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .ma-signal-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s;
+        }
+
+        .ma-signal-card.buy {
+            border-color: #28a745;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        }
+
+        .ma-signal-card.near {
+            border-color: #ffc107;
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+        }
+
+        .ma-signal-card.above {
+            border-color: #dc3545;
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        }
+
+        .ma-signal-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .ma-signal-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .ma-signal-card.buy .ma-signal-value { color: #155724; }
+        .ma-signal-card.near .ma-signal-value { color: #856404; }
+        .ma-signal-card.above .ma-signal-value { color: #721c24; }
+
+        .ma-signal-status {
+            font-size: 0.8em;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .ma-signal-card.buy .ma-signal-status {
+            background: #28a745;
+            color: white;
+        }
+
+        .ma-signal-card.near .ma-signal-status {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .ma-signal-card.above .ma-signal-status {
+            background: #dc3545;
+            color: white;
+        }
+
+        .ma-backtest-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 0.9em;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .ma-backtest-table th,
+        .ma-backtest-table td {
+            padding: 10px 12px;
+            text-align: center;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .ma-backtest-table th {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        .ma-backtest-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .ma-backtest-table .best-row {
+            background: #d4edda;
+            font-weight: 600;
+        }
+
+        .ma-backtest-table .best-row:hover {
+            background: #c3e6cb;
+        }
+
+        .ma-positive { color: #28a745; font-weight: 600; }
+        .ma-negative { color: #dc3545; font-weight: 600; }
+
+        .ma-best-badge {
+            background: #28a745;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            margin-left: 5px;
+        }
+
+        .ma-chart-container {
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .ma-section-title {
+            font-size: 1em;
+            color: #0c5460;
+            margin: 20px 0 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #17a2b8;
+        }
+
+        .ma-timeframe-select {
+            padding: 8px 12px;
+            border: 2px solid #17a2b8;
+            border-radius: 6px;
+            background: white;
+            color: #0c5460;
+            font-weight: 600;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .ma-timeframe-select:hover {
+            border-color: #138496;
+            background: #e8f4f8;
+        }
+
+        .log-scale-toggle {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            color: #0c5460;
+            user-select: none;
+        }
+
+        .log-scale-toggle input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: #17a2b8;
+        }
+
+        .log-scale-toggle span {
+            font-weight: 600;
+        }
+
+        .ma-timeframe-select:focus {
+            outline: none;
+            box-shadow: 0 0 8px rgba(23, 162, 184, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Single Security Analysis</h1>
+            <p>Bear / Base / Bull Case Price Targets</p>
+        </div>
+
+        <div class="nav">
+            <a href="/">🏠 Home</a>
+            <a href="/scanner">📊 Scanner</a>
+            <a href="/dashboard">📈 Comparables</a>
+            <a href="/settings">⚙️ Settings</a>
+        </div>
+
+        <div class="breadcrumb" id="breadcrumb">
+            <span id="workflowLabel">CIO Workflow:</span>
+            <a href="#" id="workflowLink" onclick="startCIOWorkflow(); return false;">MSCI World Analysis</a>
+            <span>&rarr;</span>
+            <span id="currentStep">Current Analysis</span>
+        </div>
+
+        <div class="etf-context" id="etfContext" style="display: none; padding: 20px 30px; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); border-bottom: 2px solid #0ea5e9;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                <div>
+                    <h3 style="color: #0369a1; margin-bottom: 5px;">📊 ETF Analysis: <span id="etfDisplayName">-</span></h3>
+                    <p style="color: #0284c7; font-size: 0.95em;">Analyzing underlying index: <strong id="etfIndexDisplay">-</strong></p>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <a href="/" style="padding: 10px 20px; background: #0ea5e9; color: white; border-radius: 8px; text-decoration: none; font-weight: 600;">&larr; Back to Home</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <div class="ticker-input">
+                <input type="text" id="tickerInput" placeholder="Enter ticker (e.g., NVDA, 2330.TT, 9988.HK)" maxlength="20">
+                <button onclick="analyzeStock()">Analyze</button>
+            </div>
+            <div style="text-align: center; margin-top: 10px; font-size: 0.9em; color: #666;">
+                Supports US (AAPL), Taiwan (.TT), Hong Kong (.HK), Japan (.JP), UK (.L), and many more
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            Analyzing stock... Please wait.
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="results" id="results">
+            <div class="currency-warning" id="currencyWarning" style="display: none; padding: 15px; margin-bottom: 20px; background: #d4edda; border: 1px solid #28a745; border-radius: 10px; color: #155724;">
+                <strong>🇬🇧 UK Stock:</strong> Current price shown in pence (Bloomberg format). EPS and price targets are in pounds (£).
+            </div>
+            <div class="current-metrics">
+                <div class="metric-card">
+                    <div class="metric-label">Current Price</div>
+                    <div class="metric-value" id="currentPrice">-</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">12M Fwd EPS (6M Ago)</div>
+                    <div class="metric-value" id="eps6mAgo">-</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Current 12M Fwd EPS</div>
+                    <div class="metric-value" id="forwardEps">-</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">6M EPS Revision</div>
+                    <div class="metric-value" id="epsRevision">-</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">30D Volatility</div>
+                    <div class="metric-value" id="volatility">-</div>
+                </div>
+            </div>
+
+            <!-- Section 1: EPS Trends -->
+            <div class="eps-growth-viz" id="epsGrowthViz">
+                <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                    <h3 style="margin: 0;">EPS Trends</h3>
+                    <select id="epsTimeframe" class="ma-timeframe-select" onchange="updateEPSChart()">
+                        <option value="2">2 Years</option>
+                        <option value="5">5 Years</option>
+                        <option value="7" selected>7 Years</option>
+                        <option value="10">10 Years</option>
+                    </select>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="epsHistoryChart"></canvas>
+                </div>
+                <div class="chart-description">
+                    <strong>Forward EPS History:</strong> Shows how analysts' forward EPS estimates have evolved over the past 2 years. This is the raw data used to calculate growth rates.
+                </div>
+
+                <div class="chart-container" style="margin-top: 20px;">
+                    <canvas id="growthRatesChart"></canvas>
+                </div>
+                <div class="chart-description">
+                    <strong>Rolling 6-Month Growth Rates:</strong> For each month, compares the forward EPS estimate to what it was 6 months earlier. The <span class="median-highlight" id="medianValue">median</span> of these growth rates is used for projections to be robust against outliers.
+                </div>
+            </div>
+
+            <!-- Section 2: Valuation History -->
+            <div class="pe-stats">
+                <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                    <h3 style="margin: 0;">Valuation History</h3>
+                    <select id="peTimeframe" class="ma-timeframe-select" onchange="updatePEChart()">
+                        <option value="2">2 Years</option>
+                        <option value="5" selected>5 Years</option>
+                        <option value="7">7 Years</option>
+                        <option value="10">10 Years</option>
+                    </select>
+                </div>
+                <div class="pe-stats-grid">
+                    <div class="pe-stat pe-current" id="peCurrentBox">
+                        <div class="pe-stat-label">Current P/E</div>
+                        <div class="pe-stat-value" id="peCurrent">-</div>
+                        <div class="pe-stat-status" id="peCurrentStatus">-</div>
+                    </div>
+                    <div class="pe-stat">
+                        <div class="pe-stat-label">Mean</div>
+                        <div class="pe-stat-value" id="peMean">-</div>
+                    </div>
+                    <div class="pe-stat">
+                        <div class="pe-stat-label">Std Dev</div>
+                        <div class="pe-stat-value" id="peStd">-</div>
+                    </div>
+                    <div class="pe-stat">
+                        <div class="pe-stat-label">Min</div>
+                        <div class="pe-stat-value" id="peMin">-</div>
+                    </div>
+                    <div class="pe-stat">
+                        <div class="pe-stat-label">Max</div>
+                        <div class="pe-stat-value" id="peMax">-</div>
+                    </div>
+                </div>
+
+                <div class="chart-container" style="margin-top: 20px;" id="peChartContainer">
+                    <canvas id="peHistoryChart"></canvas>
+                </div>
+                <div class="chart-description">
+                    <strong>Historical Forward P/E Ratio:</strong> Shows the stock's forward P/E multiple over the past 5 years. The horizontal line indicates the historical mean P/E used in bear/base/bull case calculations.
+                </div>
+
+                <div class="chart-container" style="margin-top: 20px;" id="relativePeChartContainer">
+                    <canvas id="relativePeChart"></canvas>
+                </div>
+                <div class="chart-description">
+                    <strong>Relative P/E vs MSCI World Index:</strong> Shows how the stock's P/E valuation compares to the global market (MXWD Index). A ratio above 1.0 means the stock trades at a premium to the market, below 1.0 means a discount. The dashed line shows the historical mean.
+                </div>
+            </div>
+
+            <!-- Section 3: Price Target Projection -->
+            <div class="eps-comparison">
+                <h3>📊 EPS Projection Methods - Side-by-Side Comparison</h3>
+                <div class="eps-methods-grid">
+                    <div class="eps-method-card" id="method2Card">
+                        <h4>🎯 Method 1: Consensus</h4>
+                        <div class="eps-row">
+                            <span class="eps-row-label">Methodology:</span>
+                            <span class="eps-row-value" id="method2Desc">-</span>
+                        </div>
+                        <div class="eps-row">
+                            <span class="eps-row-label">24M Consensus:</span>
+                            <span class="eps-row-value" id="method2Consensus">-</span>
+                        </div>
+                        <div class="eps-row">
+                            <span class="eps-row-label">
+                                Implied Growth Rate:
+                                <span class="tooltip-container">
+                                    <span class="tooltip-icon">?</span>
+                                    <span class="tooltip-text">
+                                        <strong>Implied 12M growth rate</strong><br>
+                                        Calculated as: (24M EPS - 12M EPS) / 12M EPS<br><br>
+                                        This shows the market's expectation for EPS growth from year 1 to year 2.
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="eps-row-value" id="method2Growth">-</span>
+                        </div>
+                        <div class="eps-row">
+                            <span class="eps-row-label">6M Fwd EPS:</span>
+                            <span class="eps-row-value" id="method2Eps6m">-</span>
+                        </div>
+                        <div class="eps-row">
+                            <span class="eps-row-label">12M Fwd EPS:</span>
+                            <span class="eps-row-value" id="method2Eps12m">-</span>
+                        </div>
+                    </div>
+
+                    <div class="eps-method-card" id="method1Card">
+                        <h4>📊 Method 2: Historical</h4>
+                        <div class="eps-row">
+                            <span class="eps-row-label">Methodology:</span>
+                            <span class="eps-row-value" id="method1Desc">-</span>
+                        </div>
+                        <div class="eps-row">
+                            <span class="eps-row-label">
+                                Growth Rate:
+                                <span class="tooltip-container">
+                                    <span class="tooltip-icon">?</span>
+                                    <span class="tooltip-text">
+                                        <strong>How is this calculated?</strong>
+                                        1. Takes ~2 years of historical forward EPS estimates<br>
+                                        2. For each month, compares the estimate to 6 months prior<br>
+                                        3. Calculates the <strong>median</strong> of all 6-month growth rates<br>
+                                        4. Uses median (not average) to filter out outliers<br><br>
+                                        This captures how analyst expectations have been trending over time.
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="eps-row-value" id="method1Growth">-</span>
+                        </div>
+                        <div class="eps-row">
+                            <span class="eps-row-label">6M Fwd EPS:</span>
+                            <span class="eps-row-value" id="method1Eps6m">-</span>
+                        </div>
+                        <div class="eps-row">
+                            <span class="eps-row-label">12M Fwd EPS:</span>
+                            <span class="eps-row-value" id="method1Eps12m">-</span>
+                        </div>
+                    </div>
+
+                    <div class="eps-method-card" id="method3Card">
+                        <h4>💡 Method 3: Custom</h4>
+                        <div class="eps-row">
+                            <span class="eps-row-label">Methodology:</span>
+                            <span class="eps-row-value" id="method3Desc">-</span>
+                        </div>
+                        <div class="eps-input-row">
+                            <span class="eps-row-label">Growth Rate:</span>
+                            <div>
+                                <input type="number" id="customGrowthRateCard" placeholder="15.0" step="0.1" value="15.0" style="width: 70px;">
+                                <span class="eps-input-suffix">% annual</span>
+                            </div>
+                        </div>
+                        <div class="eps-row">
+                            <span class="eps-row-label">6M Fwd EPS:</span>
+                            <span class="eps-row-value" id="method3Eps6m">-</span>
+                        </div>
+                        <div class="eps-row">
+                            <span class="eps-row-label">12M Fwd EPS:</span>
+                            <span class="eps-row-value" id="method3Eps12m">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="price-targets">
+                <h2>Price Target Projection</h2>
+                <div class="targets-grid">
+                    <div class="target-card bear">
+                        <div class="target-title">Bear Case</div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">Target P/E:</span>
+                            <span class="target-detail-value" id="bearPe">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">6M Target:</span>
+                            <span class="target-detail-value" id="bear6m">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label"></span>
+                            <span class="target-eps-label" id="bear6mEps">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">6M Return:</span>
+                            <span class="target-detail-value" id="bear6mReturn">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">12M Target:</span>
+                            <span class="target-detail-value" id="bear12m">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label"></span>
+                            <span class="target-eps-label" id="bear12mEps">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">12M Return:</span>
+                            <span class="target-detail-value" id="bear12mReturn">-</span>
+                        </div>
+                    </div>
+
+                    <div class="target-card base">
+                        <div class="target-title">Base Case</div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">Target P/E:</span>
+                            <span class="target-detail-value" id="basePe">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">6M Target:</span>
+                            <span class="target-detail-value" id="base6m">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label"></span>
+                            <span class="target-eps-label" id="base6mEps">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">6M Return:</span>
+                            <span class="target-detail-value" id="base6mReturn">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">12M Target:</span>
+                            <span class="target-detail-value" id="base12m">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label"></span>
+                            <span class="target-eps-label" id="base12mEps">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">12M Return:</span>
+                            <span class="target-detail-value" id="base12mReturn">-</span>
+                        </div>
+                    </div>
+
+                    <div class="target-card bull">
+                        <div class="target-title">Bull Case</div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">Target P/E:</span>
+                            <span class="target-detail-value" id="bullPe">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">6M Target:</span>
+                            <span class="target-detail-value" id="bull6m">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label"></span>
+                            <span class="target-eps-label" id="bull6mEps">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">6M Return:</span>
+                            <span class="target-detail-value" id="bull6mReturn">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">12M Target:</span>
+                            <span class="target-detail-value" id="bull12m">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label"></span>
+                            <span class="target-eps-label" id="bull12mEps">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">12M Return:</span>
+                            <span class="target-detail-value" id="bull12mReturn">-</span>
+                        </div>
+                    </div>
+
+                    <div class="target-card consensus" id="consensusCard" style="display: none;">
+                        <div class="target-title">Consensus</div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">12M Target:</span>
+                            <span class="target-detail-value" id="consensus12m">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">12M Return:</span>
+                            <span class="target-detail-value" id="consensus12mReturn">-</span>
+                        </div>
+                    </div>
+
+                    <div class="target-card custom" id="customCard">
+                        <div class="target-title">📝 Custom Target</div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">Your P/E:</span>
+                            <input type="number" class="custom-pe-input" id="customPeInput" placeholder="P/E" step="0.1" min="0">
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">6M Target:</span>
+                            <span class="target-detail-value" id="custom6m">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label"></span>
+                            <span class="target-eps-label" id="custom6mEps">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">6M Return:</span>
+                            <span class="target-detail-value" id="custom6mReturn">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">12M Target:</span>
+                            <span class="target-detail-value" id="custom12m">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label"></span>
+                            <span class="target-eps-label" id="custom12mEps">-</span>
+                        </div>
+                        <div class="target-detail">
+                            <span class="target-detail-label">12M Return:</span>
+                            <span class="target-detail-value" id="custom12mReturn">-</span>
+                        </div>
+                        <div style="margin-top: 10px; text-align: center;">
+                            <button class="custom-save-btn" id="saveCustomBtn" onclick="saveCustomSettings()">💾 Save</button>
+                            <span class="custom-saved-indicator" id="savedIndicator">✓ Saved</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Technical Analysis -->
+            <div class="ma-analysis" id="maAnalysis" style="display: none;">
+                <h3>📈 Technical Analysis - Moving Average Entry Points</h3>
+                
+                <p style="color: #666; margin-bottom: 15px;">
+                    Distance from key moving averages and historical backtest of entry signals over the past 3 years.
+                </p>
+
+                <h4 class="ma-section-title">Current Distance from Moving Averages</h4>
+                <div class="ma-current-signals" id="maCurrentSignals">
+                    <!-- Populated by JavaScript -->
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 10px;">
+                    <h4 class="ma-section-title" style="margin: 0; border: none;">MA Entry Point Backtest</h4>
+                    <select id="maBacktestYears" class="ma-timeframe-select" onchange="updateMABacktest()">
+                        <option value="1">1 Year</option>
+                        <option value="2">2 Years</option>
+                        <option value="3" selected>3 Years</option>
+                        <option value="5">5 Years</option>
+                        <option value="7">7 Years</option>
+                        <option value="10">10 Years</option>
+                    </select>
+                    <span id="bestMaBadge"></span>
+                    <span id="maLoadingIndicator" style="display: none; color: #17a2b8;">⏳ Loading...</span>
+                </div>
+                <p style="color: #666; font-size: 0.9em; margin-bottom: 10px;">
+                    Historical returns when buying at different distances below each MA. Win rate = % of signals with positive returns.
+                </p>
+                
+                <div style="overflow-x: auto;">
+                    <table class="ma-backtest-table" id="maBacktestTable">
+                        <thead>
+                            <tr>
+                                <th>MA Period</th>
+                                <th>Entry Level</th>
+                                <th># Signals</th>
+                                <th>Avg 1M Return</th>
+                                <th>Avg 3M Return</th>
+                                <th>Avg 6M Return</th>
+                                <th>Win Rate (3M)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="maBacktestBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                    <h4 class="ma-section-title" style="margin: 0; border: none;">Price & Moving Averages</h4>
+                    <label class="log-scale-toggle">
+                        <input type="checkbox" id="maChartLogScale" onchange="toggleMAChartLogScale()">
+                        <span>Log Scale</span>
+                    </label>
+                </div>
+                <div class="ma-chart-container" style="height: 300px;">
+                    <canvas id="maChart"></canvas>
+                </div>
+            </div>
+
+            <div class="debug-info" id="debugInfo" style="display: none;">
+                <strong>Debug Info:</strong>
+                <div id="debugContent"></div>
+            </div>
+
+            <div class="next-step" id="nextStep" style="display: none;">
+                <h4 id="nextStepTitle">Next: Scan for Sector & Country Opportunities</h4>
+                <p id="nextStepDesc">Continue the CIO workflow by scanning global indices for value opportunities</p>
+                <button class="next-step-button" id="nextStepBtn" onclick="goToScanner()">
+                    Scan Sectors & Countries &rarr;
+                </button>
+            </div>
+            
+            <div class="next-step" id="nextStepETF" style="display: none; background: #e0f2fe; border-color: #0ea5e9;">
+                <h4 style="color: #0369a1;">Next: View ETF Holdings Comparables</h4>
+                <p style="color: #0284c7;">Continue to compare relative valuations of the top holdings</p>
+                <button class="next-step-button" style="background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);" onclick="goToETFComparables()">
+                    View Holdings Comparables &rarr;
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+
+    <script>
+        // Track selected method
+        let selectedMethod = 'method2';  // Default to consensus method
+        let currentData = null;  // Store latest analysis results
+
+        // Allow Enter key to trigger analysis
+        document.getElementById('tickerInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                analyzeStock();
+            }
+        });
+
+        // Make comparison cards clickable
+        document.getElementById('method1Card').addEventListener('click', function() {
+            selectMethod('method1');
+        });
+
+        document.getElementById('method2Card').addEventListener('click', function() {
+            selectMethod('method2');
+        });
+
+        document.getElementById('method3Card').addEventListener('click', function() {
+            selectMethod('method3');
+        });
+
+        function selectMethod(method) {
+            selectedMethod = method;
+            if (currentData) {
+                displayResults(currentData);
+            }
+        }
+
+        // Prevent card selection when clicking input in Method 3
+        document.getElementById('customGrowthRateCard').addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+
+        // Prevent card selection when clicking tooltips
+        document.querySelectorAll('.tooltip-container').forEach(function(tooltip) {
+            tooltip.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        });
+
+        // Re-analyze when custom growth rate changes (debounced)
+        let growthRateTimeout;
+
+        function handleGrowthRateChange() {
+            const value = document.getElementById('customGrowthRateCard').value;
+
+            clearTimeout(growthRateTimeout);
+            growthRateTimeout = setTimeout(() => {
+                if (selectedMethod === 'method3' && document.getElementById('tickerInput').value.trim()) {
+                    analyzeStock();
+                }
+            }, 500);  // Wait 500ms after user stops typing
+        }
+
+        document.getElementById('customGrowthRateCard').addEventListener('input', function() {
+            handleGrowthRateChange();
+        });
+
+        // When user focuses on the card input, auto-select Method 3
+        document.getElementById('customGrowthRateCard').addEventListener('focus', function() {
+            if (selectedMethod !== 'method3') {
+                selectMethod('method3');
+            }
+        });
+
+        async function analyzeStock() {
+            const ticker = document.getElementById('tickerInput').value.trim().toUpperCase();
+
+            if (!ticker) {
+                showError('Please enter a ticker symbol');
+                return;
+            }
+
+            // Pre-load saved settings for this ticker to use correct growth rate and method
+            preloadSavedSettings(ticker);
+
+            // Reset custom target card for new ticker
+            resetCustomTargetCard();
+
+            // Show loading, hide results and errors
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('error').style.display = 'none';
+
+            try {
+                // Get MA backtest years
+                const maYears = parseInt(document.getElementById('maBacktestYears').value) || 3;
+                
+                // Prepare request body
+                let requestBody = { ma_backtest_years: maYears };
+
+                // If method3 is selected, add custom growth rate
+                if (selectedMethod === 'method3') {
+                    const customRate = parseFloat(document.getElementById('customGrowthRateCard').value);
+                    if (isNaN(customRate)) {
+                        showError('Please enter a valid growth rate');
+                        return;
+                    }
+                    requestBody.growth_rate = customRate / 100;  // Convert percentage to decimal
+                }
+
+                const requestOptions = {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                };
+
+                const response = await fetch(
+                    `http://localhost:5000/api/analyze/${ticker}`,
+                    requestOptions
+                );
+                const result = await response.json();
+
+                if (result.success) {
+                    currentData = result.data;  // Store for method switching
+                    displayResults(result.data);
+                } else {
+                    showError(result.error);
+                }
+            } catch (error) {
+                showError(`Error: ${error.message}. Make sure Bloomberg Terminal is running!`);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        function displayResults(data) {
+            console.log('Received data:', data);
+
+            // Show debug info
+            const debugInfo = document.getElementById('debugInfo');
+            const debugContent = document.getElementById('debugContent');
+            debugInfo.style.display = 'block';
+            debugContent.innerHTML = `
+                <div>eps_history exists: ${!!data.eps_history}</div>
+                <div>eps_history length: ${data.eps_history ? data.eps_history.length : 0}</div>
+                <div>growth_calculation exists: ${!!data.growth_calculation}</div>
+                <div>growth_calculation length: ${data.growth_calculation ? data.growth_calculation.length : 0}</div>
+                <div>pe_history exists: ${!!data.pe_history}</div>
+                <div>pe_history length: ${data.pe_history ? data.pe_history.length : 0}</div>
+                <div>relative_pe_history exists: ${!!data.relative_pe_history}</div>
+                <div>relative_pe_history length: ${data.relative_pe_history ? data.relative_pe_history.length : 0}</div>
+                ${data.eps_history && data.eps_history.length > 0 ? `<div>First EPS entry: ${JSON.stringify(data.eps_history[0])}</div>` : ''}
+                ${data.growth_calculation && data.growth_calculation.length > 0 ? `<div>First growth entry: ${JSON.stringify(data.growth_calculation[0])}</div>` : ''}
+                ${data.pe_history && data.pe_history.length > 0 ? `<div>First PE entry: ${JSON.stringify(data.pe_history[0])}</div>` : ''}
+                ${data.relative_pe_history && data.relative_pe_history.length > 0 ? `<div>First Relative PE entry: ${JSON.stringify(data.relative_pe_history[0])}</div>` : ''}
+                ${data.relative_pe_stats ? `<div>Relative PE stats: ${JSON.stringify(data.relative_pe_stats)}</div>` : ''}
+            `;
+
+            // Detect UK stocks (prices in pence, EPS in pounds)
+            const ticker = data.ticker || '';
+            const isUK = ticker.includes(' LN ') || ticker.endsWith(' LN Equity') || ticker.includes('LN Equity');
+            const currencySymbol = isUK ? '£' : '$';
+            
+            // For UK stocks: convert price from pence to pounds
+            const priceForCalc = isUK ? data.current.price / 100 : data.current.price;
+            
+            // Show/hide UK currency warning
+            document.getElementById('currencyWarning').style.display = isUK ? 'block' : 'none';
+
+            // Current metrics (show original price in pence for UK, but note it's converted for calculations)
+            // Round only for display, not for calculations
+            document.getElementById('currentPrice').textContent = isUK 
+                ? `${data.current.price.toFixed(2)}p (£${priceForCalc.toFixed(2)})` 
+                : `$${data.current.price.toFixed(2)}`;
+            document.getElementById('eps6mAgo').textContent = data.current.eps_6m_ago ? `${currencySymbol}${data.current.eps_6m_ago.toFixed(2)}` : 'N/A';
+            document.getElementById('forwardEps').textContent = `${currencySymbol}${data.eps_projections.current.toFixed(2)}`;
+            document.getElementById('volatility').textContent = `${data.current.volatility_30d.toFixed(1)}%`;
+
+            // Display 6M EPS Revision (how much 12M forward EPS has changed in past 6 months)
+            const epsRevisionElem = document.getElementById('epsRevision');
+            epsRevisionElem.classList.remove('positive', 'negative');
+            if (data.current.eps_revision_pct !== null && data.current.eps_revision_pct !== undefined) {
+                epsRevisionElem.textContent = `${data.current.eps_revision_pct > 0 ? '+' : ''}${data.current.eps_revision_pct.toFixed(1)}%`;
+                epsRevisionElem.classList.add(data.current.eps_revision_pct >= 0 ? 'positive' : 'negative');
+            } else {
+                epsRevisionElem.textContent = 'N/A';
+            }
+
+            // Display EPS comparison for all 3 methods
+            if (data.eps_projections_all) {
+                const epsAll = data.eps_projections_all;
+
+                // Reset all card opacities first
+                document.getElementById('method1Card').style.opacity = '1';
+                document.getElementById('method2Card').style.opacity = '1';
+                document.getElementById('method3Card').style.opacity = '1';
+
+                // Method 1: Historical - display with rounding
+                if (epsAll.method1_historical) {
+                    const m1 = epsAll.method1_historical;
+                    document.getElementById('method1Desc').textContent = 'Historical';
+                    document.getElementById('method1Growth').textContent = m1.growth_rate ? `${m1.growth_rate.toFixed(1)}%` : 'N/A';
+                    document.getElementById('method1Eps6m').textContent = `${currencySymbol}${m1.eps_6m.toFixed(2)}`;
+                    document.getElementById('method1Eps12m').textContent = `${currencySymbol}${m1.eps_12m.toFixed(2)}`;
+                } else {
+                    document.getElementById('method1Card').style.opacity = '0.5';
+                    document.getElementById('method1Desc').textContent = 'N/A';
+                    document.getElementById('method1Growth').textContent = 'N/A';
+                    document.getElementById('method1Eps6m').textContent = 'N/A';
+                    document.getElementById('method1Eps12m').textContent = 'N/A';
+                }
+
+                // Method 2: Consensus - display with rounding
+                if (epsAll.method2_consensus) {
+                    const m2 = epsAll.method2_consensus;
+                    document.getElementById('method2Desc').textContent = 'BBG 24M';
+                    document.getElementById('method2Consensus').textContent = epsAll.fwd_24m_consensus ? `$${epsAll.fwd_24m_consensus.toFixed(2)}` : 'N/A';
+                    document.getElementById('method2Growth').textContent = m2.growth_rate !== null ? `${m2.growth_rate.toFixed(1)}%` : 'N/A';
+                    document.getElementById('method2Eps6m').textContent = `${currencySymbol}${m2.eps_6m.toFixed(2)}`;
+                    document.getElementById('method2Eps12m').textContent = `${currencySymbol}${m2.eps_12m.toFixed(2)}`;
+                } else {
+                    document.getElementById('method2Card').style.opacity = '0.5';
+                    document.getElementById('method2Desc').textContent = 'N/A';
+                    document.getElementById('method2Consensus').textContent = 'N/A';
+                    document.getElementById('method2Growth').textContent = 'N/A';
+                    document.getElementById('method2Eps6m').textContent = 'N/A';
+                    document.getElementById('method2Eps12m').textContent = 'N/A';
+                }
+
+                // Method 3: Custom - display with rounding
+                if (epsAll.method3_custom) {
+                    const m3 = epsAll.method3_custom;
+                    document.getElementById('method3Desc').textContent = 'User-Specified';
+                    // Update input field with the growth rate used
+                    if (m3.growth_rate) {
+                        document.getElementById('customGrowthRateCard').value = m3.growth_rate.toFixed(1);
+                    }
+                    document.getElementById('method3Eps6m').textContent = `${currencySymbol}${m3.eps_6m.toFixed(2)}`;
+                    document.getElementById('method3Eps12m').textContent = `${currencySymbol}${m3.eps_12m.toFixed(2)}`;
+                } else {
+                    document.getElementById('method3Card').style.opacity = '0.5';
+                    document.getElementById('method3Desc').textContent = 'Not calculated';
+                    document.getElementById('method3Eps6m').textContent = 'N/A';
+                    document.getElementById('method3Eps12m').textContent = 'N/A';
+                }
+
+                // Highlight selected method
+                document.getElementById('method1Card').classList.remove('selected');
+                document.getElementById('method2Card').classList.remove('selected');
+                document.getElementById('method3Card').classList.remove('selected');
+
+                if (selectedMethod === 'method1' && epsAll.method1_historical) {
+                    document.getElementById('method1Card').classList.add('selected');
+                } else if (selectedMethod === 'method2' && epsAll.method2_consensus) {
+                    document.getElementById('method2Card').classList.add('selected');
+                } else if (selectedMethod === 'method3' && epsAll.method3_custom) {
+                    document.getElementById('method3Card').classList.add('selected');
+                }
+            }
+
+            // Get the selected method's EPS data for price targets
+            let selectedEps6m = data.eps_projections['6m_forward'];
+            let selectedEps12m = data.eps_projections['12m_forward'];
+
+            if (data.eps_projections_all) {
+                const epsAll = data.eps_projections_all;
+                let methodData = null;
+
+                if (selectedMethod === 'method1' && epsAll.method1_historical) {
+                    methodData = epsAll.method1_historical;
+                } else if (selectedMethod === 'method2' && epsAll.method2_consensus) {
+                    methodData = epsAll.method2_consensus;
+                } else if (selectedMethod === 'method3' && epsAll.method3_custom) {
+                    methodData = epsAll.method3_custom;
+                }
+
+                if (methodData) {
+                    selectedEps6m = methodData.eps_6m;
+                    selectedEps12m = methodData.eps_12m;
+                }
+            }
+
+            // Recalculate price targets using selected method's EPS (full precision)
+            // For UK stocks: use price in pounds for return calculations
+            const currentPrice = isUK ? priceForCalc : data.current.price;
+
+            // Price targets - Bear (with derived EPS) - use full precision for calculations
+            const bearPe = data.price_targets.bear.pe;
+            const bearPrice6m = bearPe * selectedEps6m;
+            const bearPrice12m = bearPe * selectedEps12m;
+            const bearReturn6m = (bearPrice6m / currentPrice - 1) * 100;
+            const bearReturn12m = (bearPrice12m / currentPrice - 1) * 100;
+
+            document.getElementById('bearPe').textContent = `${bearPe.toFixed(1)}x`;
+            document.getElementById('bear6m').textContent = `${currencySymbol}${bearPrice6m.toFixed(2)}`;
+            document.getElementById('bear6mEps').textContent = `= ${currencySymbol}${selectedEps6m.toFixed(2)} × ${bearPe.toFixed(1)}x`;
+            document.getElementById('bear6mReturn').innerHTML = formatReturn(bearReturn6m);
+            document.getElementById('bear12m').textContent = `${currencySymbol}${bearPrice12m.toFixed(2)}`;
+            document.getElementById('bear12mEps').textContent = `= ${currencySymbol}${selectedEps12m.toFixed(2)} × ${bearPe.toFixed(1)}x`;
+            document.getElementById('bear12mReturn').innerHTML = formatReturn(bearReturn12m);
+
+            // Price targets - Base (with derived EPS) - use full precision for calculations
+            const basePe = data.price_targets.base.pe;
+            const basePrice6m = basePe * selectedEps6m;
+            const basePrice12m = basePe * selectedEps12m;
+            const baseReturn6m = (basePrice6m / currentPrice - 1) * 100;
+            const baseReturn12m = (basePrice12m / currentPrice - 1) * 100;
+
+            document.getElementById('basePe').textContent = `${basePe.toFixed(1)}x`;
+            document.getElementById('base6m').textContent = `${currencySymbol}${basePrice6m.toFixed(2)}`;
+            document.getElementById('base6mEps').textContent = `= ${currencySymbol}${selectedEps6m.toFixed(2)} × ${basePe.toFixed(1)}x`;
+            document.getElementById('base6mReturn').innerHTML = formatReturn(baseReturn6m);
+            document.getElementById('base12m').textContent = `${currencySymbol}${basePrice12m.toFixed(2)}`;
+            document.getElementById('base12mEps').textContent = `= ${currencySymbol}${selectedEps12m.toFixed(2)} × ${basePe.toFixed(1)}x`;
+            document.getElementById('base12mReturn').innerHTML = formatReturn(baseReturn12m);
+
+            // Price targets - Bull (with derived EPS) - use full precision for calculations
+            const bullPe = data.price_targets.bull.pe;
+            const bullPrice6m = bullPe * selectedEps6m;
+            const bullPrice12m = bullPe * selectedEps12m;
+            const bullReturn6m = (bullPrice6m / currentPrice - 1) * 100;
+            const bullReturn12m = (bullPrice12m / currentPrice - 1) * 100;
+
+            document.getElementById('bullPe').textContent = `${bullPe.toFixed(1)}x`;
+            document.getElementById('bull6m').textContent = `${currencySymbol}${bullPrice6m.toFixed(2)}`;
+            document.getElementById('bull6mEps').textContent = `= ${currencySymbol}${selectedEps6m.toFixed(2)} × ${bullPe.toFixed(1)}x`;
+            document.getElementById('bull6mReturn').innerHTML = formatReturn(bullReturn6m);
+            document.getElementById('bull12m').textContent = `${currencySymbol}${bullPrice12m.toFixed(2)}`;
+            document.getElementById('bull12mEps').textContent = `= ${currencySymbol}${selectedEps12m.toFixed(2)} × ${bullPe.toFixed(1)}x`;
+            document.getElementById('bull12mReturn').innerHTML = formatReturn(bullReturn12m);
+
+            // Consensus (if available) - use full precision for return calculation
+            if (data.price_targets.consensus) {
+                document.getElementById('consensusCard').style.display = 'block';
+                const consensusPrice = isUK ? data.price_targets.consensus.price_12m / 100 : data.price_targets.consensus.price_12m;
+                document.getElementById('consensus12m').textContent = `${currencySymbol}${consensusPrice.toFixed(2)}`;
+                document.getElementById('consensus12mReturn').innerHTML = formatReturn(data.price_targets.consensus.upside_12m);
+            } else {
+                document.getElementById('consensusCard').style.display = 'none';
+            }
+
+            // Store data globally for custom price target calculations
+            window.currentStockData = {
+                ticker: data.ticker,
+                currentPrice: currentPrice,
+                selectedEps6m: selectedEps6m,
+                selectedEps12m: selectedEps12m,
+                currencySymbol: currencySymbol,
+                isUK: isUK
+            };
+
+            // Set up custom P/E input handler
+            setupCustomPeInput();
+
+            // Load saved custom settings for this ticker
+            loadCustomSettings(data.ticker);
+
+            // P/E Statistics - display with rounding
+            const currentPE = data.current.forward_pe;
+            const meanPE = data.pe_stats.mean;
+            const stdPE = data.pe_stats.std;
+            
+            document.getElementById('peCurrent').textContent = currentPE ? currentPE.toFixed(2) : '-';
+            document.getElementById('peMean').textContent = meanPE.toFixed(2);
+            document.getElementById('peStd').textContent = stdPE.toFixed(2);
+            document.getElementById('peMin').textContent = data.pe_stats.min.toFixed(2);
+            document.getElementById('peMax').textContent = data.pe_stats.max.toFixed(2);
+            
+            // Color code current P/E box
+            const peCurrentBox = document.getElementById('peCurrentBox');
+            const peCurrentStatus = document.getElementById('peCurrentStatus');
+            peCurrentBox.classList.remove('undervalued', 'overvalued', 'fair');
+            
+            if (currentPE && meanPE) {
+                const pctFromMean = ((currentPE - meanPE) / meanPE) * 100;
+                if (currentPE < meanPE - stdPE * 0.5) {
+                    peCurrentBox.classList.add('undervalued');
+                    peCurrentStatus.textContent = `${pctFromMean.toFixed(0)}% vs Mean`;
+                } else if (currentPE > meanPE + stdPE * 0.5) {
+                    peCurrentBox.classList.add('overvalued');
+                    peCurrentStatus.textContent = `+${pctFromMean.toFixed(0)}% vs Mean`;
+                } else {
+                    peCurrentBox.classList.add('fair');
+                    peCurrentStatus.textContent = `${pctFromMean >= 0 ? '+' : ''}${pctFromMean.toFixed(0)}% vs Mean`;
+                }
+            } else {
+                peCurrentStatus.textContent = '-';
+            }
+
+            // Render P/E history chart
+            renderPEChart(data);
+
+            // Render relative P/E chart
+            renderRelativePEChart(data);
+
+            // Render EPS growth charts
+            renderCharts(data);
+
+            // Render MA analysis if available
+            if (data.ma_analysis) {
+                const maYears = parseInt(document.getElementById('maBacktestYears').value) || 3;
+                renderMAAnalysis(data.ma_analysis, maYears);
+                document.getElementById('maAnalysis').style.display = 'block';
+            } else {
+                document.getElementById('maAnalysis').style.display = 'none';
+            }
+
+            // Show results
+            document.getElementById('results').style.display = 'block';
+
+            // Show next step button based on workflow mode
+            const urlParams = new URLSearchParams(window.location.search);
+            const workflow = urlParams.get('workflow');
+            
+            if (workflow === 'etf' && etfHoldings && etfHoldings.length > 0) {
+                // Show ETF-specific next step
+                document.getElementById('nextStepETF').style.display = 'block';
+                document.getElementById('nextStep').style.display = 'none';
+            } else if (workflow === 'cio') {
+                // Show CIO workflow next step
+                document.getElementById('nextStep').style.display = 'block';
+                document.getElementById('nextStepETF').style.display = 'none';
+            }
+        }
+
+        function formatReturn(value) {
+            const className = value >= 0 ? 'upside' : 'downside';
+            const sign = value >= 0 ? '+' : '';
+            return `<span class="${className}">${sign}${value.toFixed(1)}%</span>`;
+        }
+
+        // Custom P/E Target Functions
+        function resetCustomTargetCard() {
+            // Clear the input
+            document.getElementById('customPeInput').value = '';
+            
+            // Clear all display values
+            document.getElementById('custom6m').textContent = '-';
+            document.getElementById('custom6mEps').textContent = '-';
+            document.getElementById('custom6mReturn').textContent = '-';
+            document.getElementById('custom12m').textContent = '-';
+            document.getElementById('custom12mEps').textContent = '-';
+            document.getElementById('custom12mReturn').textContent = '-';
+            
+            // Hide saved indicator
+            document.getElementById('savedIndicator').style.display = 'none';
+            
+            // Clear global data
+            window.currentStockData = null;
+        }
+
+        function setupCustomPeInput() {
+            const input = document.getElementById('customPeInput');
+            input.addEventListener('input', calculateCustomTarget);
+            input.addEventListener('change', calculateCustomTarget);
+        }
+
+        function calculateCustomTarget() {
+            const data = window.currentStockData;
+            if (!data) return;
+
+            const customPe = parseFloat(document.getElementById('customPeInput').value);
+            
+            if (isNaN(customPe) || customPe <= 0) {
+                // Clear custom values if invalid input
+                document.getElementById('custom6m').textContent = '-';
+                document.getElementById('custom6mEps').textContent = '-';
+                document.getElementById('custom6mReturn').textContent = '-';
+                document.getElementById('custom12m').textContent = '-';
+                document.getElementById('custom12mEps').textContent = '-';
+                document.getElementById('custom12mReturn').textContent = '-';
+                return;
+            }
+
+            const { currentPrice, selectedEps6m, selectedEps12m, currencySymbol } = data;
+
+            // Calculate custom price targets
+            const customPrice6m = customPe * selectedEps6m;
+            const customPrice12m = customPe * selectedEps12m;
+            const customReturn6m = ((customPrice6m / currentPrice) - 1) * 100;
+            const customReturn12m = ((customPrice12m / currentPrice) - 1) * 100;
+
+            // Display results
+            document.getElementById('custom6m').textContent = `${currencySymbol}${customPrice6m.toFixed(2)}`;
+            document.getElementById('custom6mEps').textContent = `${customPe.toFixed(1)}× × ${currencySymbol}${selectedEps6m.toFixed(2)}`;
+            document.getElementById('custom6mReturn').innerHTML = formatReturn(customReturn6m);
+            document.getElementById('custom12m').textContent = `${currencySymbol}${customPrice12m.toFixed(2)}`;
+            document.getElementById('custom12mEps').textContent = `${customPe.toFixed(1)}× × ${currencySymbol}${selectedEps12m.toFixed(2)}`;
+            document.getElementById('custom12mReturn').innerHTML = formatReturn(customReturn12m);
+
+            // Hide saved indicator when value changes
+            document.getElementById('savedIndicator').style.display = 'none';
+        }
+
+        function saveCustomSettings() {
+            const data = window.currentStockData;
+            if (!data) return;
+
+            const customPe = parseFloat(document.getElementById('customPeInput').value);
+            const customGrowthRate = parseFloat(document.getElementById('customGrowthRateCard').value);
+            
+            if (isNaN(customPe) || customPe <= 0) {
+                alert('Please enter a valid P/E value');
+                return;
+            }
+
+            const { selectedEps6m, selectedEps12m, currentPrice, currencySymbol } = data;
+            const customPrice6m = customPe * selectedEps6m;
+            const customPrice12m = customPe * selectedEps12m;
+
+            // Get the selected EPS method
+            let selectedMethod = 'method2';  // Default
+            const methodSelect = document.querySelector('.eps-method-card.selected');
+            if (methodSelect) {
+                selectedMethod = methodSelect.id;
+            }
+
+            // Create settings object
+            const settings = {
+                ticker: data.ticker,
+                customPe: customPe,
+                customGrowthRate: customGrowthRate,
+                selectedMethod: selectedMethod,
+                priceTarget6m: customPrice6m,
+                priceTarget12m: customPrice12m,
+                currentPrice: currentPrice,
+                eps6m: selectedEps6m,
+                eps12m: selectedEps12m,
+                savedAt: new Date().toISOString()
+            };
+
+            // Save to localStorage
+            const storageKey = `stockScreener_customSettings_${data.ticker}`;
+            localStorage.setItem(storageKey, JSON.stringify(settings));
+
+            // Also save to a master list of all saved tickers
+            let savedTickers = JSON.parse(localStorage.getItem('stockScreener_savedTickers') || '[]');
+            if (!savedTickers.includes(data.ticker)) {
+                savedTickers.push(data.ticker);
+                localStorage.setItem('stockScreener_savedTickers', JSON.stringify(savedTickers));
+            }
+
+            // Show saved indicator
+            document.getElementById('savedIndicator').style.display = 'inline';
+
+            console.log('Custom settings saved:', settings);
+        }
+
+        // Pre-loads saved settings BEFORE making API call to use correct method and growth rate
+        function preloadSavedSettings(ticker) {
+            const storageKey = `stockScreener_customSettings_${ticker}`;
+            const savedSettings = localStorage.getItem(storageKey);
+
+            if (savedSettings) {
+                try {
+                    const settings = JSON.parse(savedSettings);
+                    
+                    // Pre-populate the custom growth rate input
+                    if (settings.customGrowthRate && !isNaN(settings.customGrowthRate)) {
+                        document.getElementById('customGrowthRateCard').value = settings.customGrowthRate;
+                    }
+                    
+                    // Set the global selectedMethod variable BEFORE the API call
+                    if (settings.selectedMethod) {
+                        const methodName = settings.selectedMethod.replace('Card', '');
+                        selectedMethod = methodName;
+                    }
+                    
+                    console.log('Pre-loaded saved settings for', ticker, 'method:', selectedMethod);
+                } catch (e) {
+                    console.error('Error pre-loading saved settings:', e);
+                }
+            }
+        }
+
+        // Loads custom P/E and updates UI after results are displayed
+        function loadCustomSettings(ticker) {
+            const storageKey = `stockScreener_customSettings_${ticker}`;
+            const savedSettings = localStorage.getItem(storageKey);
+
+            if (savedSettings) {
+                try {
+                    const settings = JSON.parse(savedSettings);
+                    
+                    // Populate the custom P/E input
+                    document.getElementById('customPeInput').value = settings.customPe;
+                    
+                    // Trigger calculation to update custom target display
+                    calculateCustomTarget();
+                    
+                    // Show saved indicator
+                    document.getElementById('savedIndicator').style.display = 'inline';
+                    
+                    console.log('Loaded saved P/E settings for', ticker, settings);
+                } catch (e) {
+                    console.error('Error loading saved settings:', e);
+                }
+            }
+        }
+
+        function showError(message) {
+            document.getElementById('error').textContent = message;
+            document.getElementById('error').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+        }
+
+        let epsHistoryChart = null;
+        let growthRatesChart = null;
+        let peHistoryChart = null;
+        let relativePeChart = null;
+        let maChart = null;
+        
+        // Store full data for timeframe filtering
+        let fullEpsHistory = null;
+        let fullGrowthCalculation = null;
+        let fullPeHistory = null;
+        let fullRelativePeHistory = null;
+        let storedPeStats = null;
+        let storedRelativePeStats = null;
+
+        function filterDataByYears(data, years) {
+            if (!data || data.length === 0) return data;
+            const cutoffDate = new Date();
+            cutoffDate.setFullYear(cutoffDate.getFullYear() - years);
+            return data.filter(d => new Date(d.date) >= cutoffDate);
+        }
+
+        function updateEPSChart() {
+            if (!fullEpsHistory || !fullGrowthCalculation) return;
+            
+            const years = parseInt(document.getElementById('epsTimeframe').value) || 7;
+            const filteredEps = filterDataByYears(fullEpsHistory, years);
+            const filteredGrowth = filterDataByYears(fullGrowthCalculation, years);
+            
+            renderEPSCharts(filteredEps, filteredGrowth);
+        }
+
+        function updatePEChart() {
+            if (!fullPeHistory) return;
+            
+            const years = parseInt(document.getElementById('peTimeframe').value) || 5;
+            const filteredPe = filterDataByYears(fullPeHistory, years);
+            const filteredRelativePe = filterDataByYears(fullRelativePeHistory, years);
+            
+            // Recalculate stats for the filtered period
+            const peValues = filteredPe.map(d => d.pe);
+            const filteredPeStats = {
+                mean: peValues.reduce((a, b) => a + b, 0) / peValues.length,
+                median: peValues.sort((a, b) => a - b)[Math.floor(peValues.length / 2)],
+                std: Math.sqrt(peValues.map(x => Math.pow(x - (peValues.reduce((a, b) => a + b, 0) / peValues.length), 2)).reduce((a, b) => a + b, 0) / peValues.length),
+                min: Math.min(...peValues),
+                max: Math.max(...peValues)
+            };
+            
+            // Update stats display
+            document.getElementById('peMean').textContent = filteredPeStats.mean.toFixed(2);
+            document.getElementById('peStd').textContent = filteredPeStats.std.toFixed(2);
+            document.getElementById('peMin').textContent = filteredPeStats.min.toFixed(2);
+            document.getElementById('peMax').textContent = filteredPeStats.max.toFixed(2);
+            
+            // Re-render charts with filtered data
+            renderPEChartWithData(filteredPe, filteredPeStats);
+            
+            if (filteredRelativePe && filteredRelativePe.length > 0) {
+                const relPeValues = filteredRelativePe.map(d => d.relative_pe);
+                const filteredRelativePeStats = {
+                    mean: relPeValues.reduce((a, b) => a + b, 0) / relPeValues.length,
+                    current: storedRelativePeStats ? storedRelativePeStats.current : relPeValues[relPeValues.length - 1]
+                };
+                renderRelativePEChartWithData(filteredRelativePe, filteredRelativePeStats);
+            }
+        }
+
+        function renderEPSCharts(epsHistory, growthCalculation) {
+            if (!epsHistory || epsHistory.length === 0) return;
+            
+            if (epsHistoryChart) epsHistoryChart.destroy();
+            if (growthRatesChart) growthRatesChart.destroy();
+            
+            // EPS History Chart
+            const epsCtx = document.getElementById('epsHistoryChart').getContext('2d');
+            const epsLabels = epsHistory.map(d => d.date);
+            const epsValues = epsHistory.map(d => d.eps);
+            
+            epsHistoryChart = new Chart(epsCtx, {
+                type: 'line',
+                data: {
+                    labels: epsLabels,
+                    datasets: [{
+                        label: 'Forward 12M EPS',
+                        data: epsValues,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true,
+                        pointRadius: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: 'Forward EPS History', font: { size: 14, weight: 'bold' } },
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { title: { display: true, text: 'EPS' } },
+                        x: { ticks: { maxTicksLimit: 12, maxRotation: 45 } }
+                    }
+                }
+            });
+            
+            // Growth Rates Chart
+            if (growthCalculation && growthCalculation.length > 0) {
+                const growthCtx = document.getElementById('growthRatesChart').getContext('2d');
+                const growthLabels = growthCalculation.map(d => d.date);
+                const growthValues = growthCalculation.map(d => d.growth_rate);
+                const medianGrowth = [...growthValues].sort((a, b) => a - b)[Math.floor(growthValues.length / 2)];
+                
+                growthRatesChart = new Chart(growthCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: growthLabels,
+                        datasets: [{
+                            label: '6-Month EPS Growth Rate (%)',
+                            data: growthValues,
+                            backgroundColor: growthValues.map(v => v >= 0 ? 'rgba(40, 167, 69, 0.7)' : 'rgba(220, 53, 69, 0.7)'),
+                            borderColor: growthValues.map(v => v >= 0 ? '#28a745' : '#dc3545'),
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: { display: true, text: `Rolling 6-Month Growth Rates (Median: ${medianGrowth.toFixed(1)}%)`, font: { size: 14, weight: 'bold' } },
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: { title: { display: true, text: 'Growth Rate (%)' } },
+                            x: { ticks: { maxTicksLimit: 12, maxRotation: 45 } }
+                        }
+                    }
+                });
+                
+                document.getElementById('medianValue').textContent = `median: ${medianGrowth.toFixed(1)}%`;
+            }
+        }
+
+        function renderPEChartWithData(peHistory, peStats) {
+            if (!peHistory || peHistory.length === 0) return;
+            
+            if (peHistoryChart) peHistoryChart.destroy();
+            
+            const ctx = document.getElementById('peHistoryChart').getContext('2d');
+            const labels = peHistory.map(d => d.date);
+            const values = peHistory.map(d => d.pe);
+            const mean = peStats.mean;
+            
+            peHistoryChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Forward P/E Ratio',
+                        data: values,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true,
+                        pointRadius: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: 'Historical Forward P/E Ratio', font: { size: 14, weight: 'bold' } },
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: false, title: { display: true, text: 'P/E Ratio' } },
+                        x: { ticks: { maxTicksLimit: 12, maxRotation: 45 } }
+                    }
+                },
+                plugins: [{
+                    afterDraw: (chart) => {
+                        const ctx = chart.ctx;
+                        const yAxis = chart.scales.y;
+                        const xAxis = chart.scales.x;
+                        const meanY = yAxis.getPixelForValue(mean);
+                        ctx.save();
+                        ctx.strokeStyle = '#667eea';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([5, 5]);
+                        ctx.beginPath();
+                        ctx.moveTo(xAxis.left, meanY);
+                        ctx.lineTo(xAxis.right, meanY);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }]
+            });
+        }
+
+        function renderRelativePEChartWithData(relativePeHistory, relativePeStats) {
+            if (!relativePeHistory || relativePeHistory.length === 0) return;
+            
+            if (relativePeChart) relativePeChart.destroy();
+            
+            const ctx = document.getElementById('relativePeChart').getContext('2d');
+            const labels = relativePeHistory.map(d => d.date);
+            const values = relativePeHistory.map(d => d.relative_pe);
+            const mean = relativePeStats.mean;
+            const current = relativePeStats.current;
+            
+            relativePeChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Relative P/E (Stock / MXWD)',
+                        data: values,
+                        borderColor: '#764ba2',
+                        backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true,
+                        pointRadius: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: `Relative P/E vs MSCI World (Current: ${current ? current.toFixed(2) + 'x' : 'N/A'})`, font: { size: 14, weight: 'bold' } },
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: false, title: { display: true, text: 'Relative P/E' } },
+                        x: { ticks: { maxTicksLimit: 12, maxRotation: 45 } }
+                    }
+                },
+                plugins: [{
+                    afterDraw: (chart) => {
+                        const ctx = chart.ctx;
+                        const yAxis = chart.scales.y;
+                        const xAxis = chart.scales.x;
+                        ctx.save();
+                        // Parity line at 1.0
+                        const parityY = yAxis.getPixelForValue(1.0);
+                        ctx.strokeStyle = '#000';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([]);
+                        ctx.beginPath();
+                        ctx.moveTo(xAxis.left, parityY);
+                        ctx.lineTo(xAxis.right, parityY);
+                        ctx.stroke();
+                        // Mean line
+                        if (mean) {
+                            const meanY = yAxis.getPixelForValue(mean);
+                            ctx.strokeStyle = '#667eea';
+                            ctx.lineWidth = 2;
+                            ctx.setLineDash([5, 5]);
+                            ctx.beginPath();
+                            ctx.moveTo(xAxis.left, meanY);
+                            ctx.lineTo(xAxis.right, meanY);
+                            ctx.stroke();
+                        }
+                        ctx.restore();
+                    }
+                }]
+            });
+        }
+
+        async function updateMABacktest() {
+            if (!currentData || !currentData.ticker) return;
+            
+            const maYears = parseInt(document.getElementById('maBacktestYears').value) || 3;
+            const loadingIndicator = document.getElementById('maLoadingIndicator');
+            
+            // Show loading
+            loadingIndicator.style.display = 'inline';
+            
+            try {
+                const response = await fetch(
+                    `http://localhost:5000/api/analyze/${currentData.ticker}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ ma_backtest_years: maYears })
+                    }
+                );
+                const result = await response.json();
+                
+                if (result.success && result.data.ma_analysis) {
+                    // Update only the MA section
+                    currentData.ma_analysis = result.data.ma_analysis;
+                    renderMAAnalysis(result.data.ma_analysis, maYears);
+                    // Also update the chart timeframe to match
+                    updateMAChartTimeframe();
+                }
+            } catch (error) {
+                console.error('Error updating MA backtest:', error);
+            } finally {
+                loadingIndicator.style.display = 'none';
+            }
+        }
+
+        function renderMAAnalysis(maData, years = 3) {
+            if (!maData) return;
+
+            const currentSignals = maData.current_signals;
+            const maResults = maData.ma_results;
+            const bestMa = maData.best_ma;
+            const priceHistory = maData.price_history;
+
+            // Render current signals cards
+            const signalsContainer = document.getElementById('maCurrentSignals');
+            signalsContainer.innerHTML = '';
+
+            const maPeriods = [20, 50, 100, 150, 200];
+            maPeriods.forEach(period => {
+                const signal = currentSignals[period];
+                if (!signal) return;
+
+                const signalClass = signal.signal.toLowerCase();
+                const card = document.createElement('div');
+                card.className = `ma-signal-card ${signalClass}`;
+                card.innerHTML = `
+                    <div class="ma-signal-label">${period}-Day MA</div>
+                    <div class="ma-signal-value">${signal.distance > 0 ? '+' : ''}${signal.distance}%</div>
+                    <div class="ma-signal-status">${signal.signal}</div>
+                    <div style="font-size: 0.75em; color: #666; margin-top: 5px;">MA: $${signal.ma_value.toFixed(2)}</div>
+                `;
+                signalsContainer.appendChild(card);
+            });
+
+            // Show best MA badge
+            const bestBadge = document.getElementById('bestMaBadge');
+            if (bestMa && maData.best_ma_return) {
+                bestBadge.innerHTML = `<span class="ma-best-badge">Best: ${bestMa}-Day MA (${maData.best_ma_return > 0 ? '+' : ''}${maData.best_ma_return}% avg 3M return)</span>`;
+            } else {
+                bestBadge.innerHTML = '';
+            }
+
+            // Render backtest table
+            const tableBody = document.getElementById('maBacktestBody');
+            tableBody.innerHTML = '';
+
+            // Focus on 0% threshold (at MA) for cleaner display, show best performing MA
+            const threshold = 0;
+            maPeriods.forEach(period => {
+                const result = maResults[period];
+                if (!result || !result.thresholds || !result.thresholds[threshold]) return;
+
+                const t = result.thresholds[threshold];
+                const isBest = period === bestMa;
+                
+                const row = document.createElement('tr');
+                if (isBest) row.className = 'best-row';
+
+                const formatReturn = (val) => {
+                    if (val === null || val === undefined) return '<span style="color: #999;">N/A</span>';
+                    const cls = val >= 0 ? 'ma-positive' : 'ma-negative';
+                    const sign = val >= 0 ? '+' : '';
+                    return `<span class="${cls}">${sign}${val.toFixed(1)}%</span>`;
+                };
+
+                const formatWinRate = (val) => {
+                    if (val === null || val === undefined) return '<span style="color: #999;">N/A</span>';
+                    const cls = val >= 50 ? 'ma-positive' : 'ma-negative';
+                    return `<span class="${cls}">${val.toFixed(0)}%</span>`;
+                };
+
+                row.innerHTML = `
+                    <td><strong>${period}-Day</strong>${isBest ? ' <span class="ma-best-badge">BEST</span>' : ''}</td>
+                    <td>At MA (0%)</td>
+                    <td>${t.num_signals}</td>
+                    <td>${formatReturn(t.avg_1m_return)}</td>
+                    <td>${formatReturn(t.avg_3m_return)}</td>
+                    <td>${formatReturn(t.avg_6m_return)}</td>
+                    <td>${formatWinRate(t.win_rate_3m)}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            // Render MA chart
+            renderMAChart(priceHistory);
+        }
+
+        // Store full price history for filtering
+        let fullPriceHistory = null;
+
+        function updateMAChartTimeframe() {
+            if (!fullPriceHistory || fullPriceHistory.length === 0) return;
+            
+            // Use the same dropdown as backtest (convert years to months)
+            const years = parseInt(document.getElementById('maBacktestYears').value) || 3;
+            const months = years * 12;
+            const cutoffDate = new Date();
+            cutoffDate.setMonth(cutoffDate.getMonth() - months);
+            
+            // Filter data based on selected timeframe
+            const filteredHistory = fullPriceHistory.filter(d => new Date(d.date) >= cutoffDate);
+            
+            renderMAChart(filteredHistory, false);
+        }
+
+        function renderMAChart(priceHistory, saveHistory = true) {
+            if (!priceHistory || priceHistory.length === 0) return;
+
+            // Save full history on first call
+            if (saveHistory) {
+                fullPriceHistory = priceHistory;
+            }
+
+            const ctx = document.getElementById('maChart').getContext('2d');
+            
+            if (maChart) maChart.destroy();
+
+            const labels = priceHistory.map(d => d.date);
+            const isLogScale = document.getElementById('maChartLogScale').checked;
+            
+            maChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Price',
+                            data: priceHistory.map(d => d.price),
+                            borderColor: '#333',
+                            backgroundColor: 'rgba(51, 51, 51, 0.1)',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            fill: false,
+                            tension: 0.1
+                        },
+                        {
+                            label: '20-Day MA',
+                            data: priceHistory.map(d => d.ma20),
+                            borderColor: '#e74c3c',
+                            borderWidth: 1.5,
+                            pointRadius: 0,
+                            fill: false,
+                            borderDash: [5, 5]
+                        },
+                        {
+                            label: '50-Day MA',
+                            data: priceHistory.map(d => d.ma50),
+                            borderColor: '#f39c12',
+                            borderWidth: 1.5,
+                            pointRadius: 0,
+                            fill: false
+                        },
+                        {
+                            label: '100-Day MA',
+                            data: priceHistory.map(d => d.ma100),
+                            borderColor: '#3498db',
+                            borderWidth: 1.5,
+                            pointRadius: 0,
+                            fill: false
+                        },
+                        {
+                            label: '200-Day MA',
+                            data: priceHistory.map(d => d.ma200),
+                            borderColor: '#9b59b6',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                boxWidth: 8
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    if (context.raw === null) return null;
+                                    return `${context.dataset.label}: $${context.raw.toFixed(2)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            display: true,
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                maxTicksLimit: 12,
+                                font: { size: 10 }
+                            }
+                        },
+                        y: {
+                            type: isLogScale ? 'logarithmic' : 'linear',
+                            display: true,
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    // For log scale, only show values at certain intervals
+                                    if (isLogScale) {
+                                        const log10 = Math.log10(value);
+                                        if (Number.isInteger(log10) || Number.isInteger(log10 * 2)) {
+                                            return '$' + value.toFixed(0);
+                                        }
+                                        return '';
+                                    }
+                                    return '$' + value.toFixed(0);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function toggleMAChartLogScale() {
+            // Re-render the chart with current filtered data
+            if (fullPriceHistory && fullPriceHistory.length > 0) {
+                const years = parseInt(document.getElementById('maBacktestYears').value) || 3;
+                const months = years * 12;
+                const cutoffDate = new Date();
+                cutoffDate.setMonth(cutoffDate.getMonth() - months);
+                
+                const filteredHistory = fullPriceHistory.filter(d => new Date(d.date) >= cutoffDate);
+                renderMAChart(filteredHistory, false);
+            }
+        }
+
+        function renderPEChart(data) {
+            // Check if P/E history data exists
+            if (!data.pe_history || data.pe_history.length === 0) {
+                console.warn('No P/E history data available');
+                document.getElementById('peChartContainer').style.display = 'none';
+                return;
+            }
+
+            console.log('Rendering P/E chart with', data.pe_history.length, 'data points');
+            document.getElementById('peChartContainer').style.display = 'block';
+
+            // Store full data for timeframe filtering
+            fullPeHistory = data.pe_history;
+            storedPeStats = data.pe_stats;
+
+            // Render with selected timeframe (default 5 years)
+            const peYears = parseInt(document.getElementById('peTimeframe').value) || 5;
+            const filteredPe = filterDataByYears(fullPeHistory, peYears);
+            
+            // Recalculate stats for the filtered period
+            const peValues = filteredPe.map(d => d.pe);
+            const filteredPeStats = {
+                mean: peValues.reduce((a, b) => a + b, 0) / peValues.length,
+                std: Math.sqrt(peValues.map(x => Math.pow(x - (peValues.reduce((a, b) => a + b, 0) / peValues.length), 2)).reduce((a, b) => a + b, 0) / peValues.length),
+                min: Math.min(...peValues),
+                max: Math.max(...peValues)
+            };
+            
+            // Update stats display
+            document.getElementById('peMean').textContent = filteredPeStats.mean.toFixed(2);
+            document.getElementById('peStd').textContent = filteredPeStats.std.toFixed(2);
+            document.getElementById('peMin').textContent = filteredPeStats.min.toFixed(2);
+            document.getElementById('peMax').textContent = filteredPeStats.max.toFixed(2);
+
+            renderPEChartWithData(filteredPe, filteredPeStats);
+        }
+
+        function renderPEChartOriginal(data) {
+            // Destroy existing chart if it exists
+            if (peHistoryChart) peHistoryChart.destroy();
+
+            const ctx = document.getElementById('peHistoryChart').getContext('2d');
+            const labels = data.pe_history.map(item => item.date);
+            const values = data.pe_history.map(item => item.pe);
+
+            // Get mean for reference line
+            const mean = data.pe_stats.mean;
+
+            peHistoryChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Forward P/E Ratio',
+                        data: values,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true,
+                        pointRadius: 2,
+                        pointHoverRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Historical Forward P/E Ratio (5 Years)',
+                            font: { size: 16, weight: 'bold' }
+                        },
+                        legend: {
+                            display: true
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'P/E Ratio'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            },
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45,
+                                maxTicksLimit: 12
+                            }
+                        }
+                    }
+                },
+                plugins: [{
+                    afterDraw: (chart) => {
+                        const ctx = chart.ctx;
+                        const yAxis = chart.scales.y;
+                        const xAxis = chart.scales.x;
+
+                        // Draw mean line (blue dashed)
+                        const meanY = yAxis.getPixelForValue(mean);
+                        ctx.save();
+                        ctx.strokeStyle = '#667eea';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([5, 5]);
+                        ctx.beginPath();
+                        ctx.moveTo(xAxis.left, meanY);
+                        ctx.lineTo(xAxis.right, meanY);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }]
+            });
+        }
+
+        function renderRelativePEChart(data) {
+            // Check if relative P/E data exists
+            if (!data.relative_pe_history || data.relative_pe_history.length === 0) {
+                console.warn('No relative P/E history data available');
+                document.getElementById('relativePeChartContainer').style.display = 'none';
+                return;
+            }
+
+            console.log('Rendering Relative P/E chart with', data.relative_pe_history.length, 'data points');
+            document.getElementById('relativePeChartContainer').style.display = 'block';
+
+            // Store full data for timeframe filtering
+            fullRelativePeHistory = data.relative_pe_history;
+            storedRelativePeStats = data.relative_pe_stats;
+
+            // Render with selected timeframe (default 5 years)
+            const peYears = parseInt(document.getElementById('peTimeframe').value) || 5;
+            const filteredRelativePe = filterDataByYears(fullRelativePeHistory, peYears);
+            
+            // Recalculate stats for the filtered period
+            const relPeValues = filteredRelativePe.map(d => d.relative_pe);
+            const filteredRelativePeStats = {
+                mean: relPeValues.reduce((a, b) => a + b, 0) / relPeValues.length,
+                current: storedRelativePeStats ? storedRelativePeStats.current : relPeValues[relPeValues.length - 1]
+            };
+
+            renderRelativePEChartWithData(filteredRelativePe, filteredRelativePeStats);
+        }
+
+        function renderRelativePEChartOriginal(data) {
+            // Destroy existing chart if it exists
+            if (relativePeChart) relativePeChart.destroy();
+
+            const ctx = document.getElementById('relativePeChart').getContext('2d');
+            const labels = data.relative_pe_history.map(item => item.date);
+            const values = data.relative_pe_history.map(item => item.relative_pe);
+
+            // Get mean for reference line
+            const mean = data.relative_pe_stats ? data.relative_pe_stats.mean : null;
+            const current = data.relative_pe_stats ? data.relative_pe_stats.current : null;
+
+            relativePeChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Relative P/E (Stock / MXWD)',
+                        data: values,
+                        borderColor: '#764ba2',
+                        backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true,
+                        pointRadius: 2,
+                        pointHoverRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: `Relative P/E vs MSCI World Index (Current: ${current ? current.toFixed(2) + 'x' : 'N/A'})`,
+                            font: { size: 16, weight: 'bold' }
+                        },
+                        legend: {
+                            display: true
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'Relative P/E Multiple'
+                            },
+                            grid: {
+                                color: function(context) {
+                                    if (context.tick.value === 1.0) {
+                                        return '#000';  // Bold line at 1.0 (market parity)
+                                    }
+                                    return 'rgba(0, 0, 0, 0.1)';
+                                }
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            },
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45,
+                                maxTicksLimit: 12
+                            }
+                        }
+                    }
+                },
+                plugins: [{
+                    afterDraw: (chart) => {
+                        const ctx = chart.ctx;
+                        const yAxis = chart.scales.y;
+                        const xAxis = chart.scales.x;
+
+                        ctx.save();
+
+                        // Draw parity line at 1.0 (bold black)
+                        const parityY = yAxis.getPixelForValue(1.0);
+                        ctx.strokeStyle = '#000';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([]);
+                        ctx.beginPath();
+                        ctx.moveTo(xAxis.left, parityY);
+                        ctx.lineTo(xAxis.right, parityY);
+                        ctx.stroke();
+
+                        // Draw mean line (blue dashed)
+                        if (mean) {
+                            const meanY = yAxis.getPixelForValue(mean);
+                            ctx.strokeStyle = '#667eea';
+                            ctx.lineWidth = 2;
+                            ctx.setLineDash([5, 5]);
+                            ctx.beginPath();
+                            ctx.moveTo(xAxis.left, meanY);
+                            ctx.lineTo(xAxis.right, meanY);
+                            ctx.stroke();
+                        }
+
+                        ctx.restore();
+                    }
+                }]
+            });
+        }
+
+        function renderCharts(data) {
+            console.log('renderCharts called with:', {
+                hasEpsHistory: !!data.eps_history,
+                epsHistoryLength: data.eps_history ? data.eps_history.length : 0,
+                hasGrowthCalc: !!data.growth_calculation,
+                growthCalcLength: data.growth_calculation ? data.growth_calculation.length : 0
+            });
+
+            // Check if required data exists
+            if (!data.eps_history || !data.growth_calculation ||
+                data.eps_history.length === 0 || data.growth_calculation.length === 0) {
+                console.warn('Missing or empty chart data - hiding visualization');
+                document.getElementById('epsGrowthViz').style.display = 'none';
+                return;
+            }
+
+            console.log('Showing charts...');
+            // Show the visualization section
+            document.getElementById('epsGrowthViz').style.display = 'block';
+
+            // Store full data for timeframe filtering
+            fullEpsHistory = data.eps_history;
+            fullGrowthCalculation = data.growth_calculation;
+
+            // Render with default timeframe (2 years for EPS)
+            const epsYears = parseInt(document.getElementById('epsTimeframe').value) || 7;
+            const filteredEps = filterDataByYears(fullEpsHistory, epsYears);
+            const filteredGrowth = filterDataByYears(fullGrowthCalculation, epsYears);
+            
+            try {
+                renderEPSCharts(filteredEps, filteredGrowth);
+            } catch (error) {
+                console.error('Error rendering EPS charts:', error);
+                document.getElementById('epsGrowthViz').innerHTML = '<h3>EPS Trends</h3><p style="padding: 20px; color: red;">Error creating charts: ' + error.message + '</p>';
+            }
+        }
+
+        // Legacy chart rendering code kept for reference but no longer used
+        function renderChartsLegacy(data) {
+            const epsCtx = document.getElementById('epsHistoryChart').getContext('2d');
+            const epsLabels = data.eps_history.map(item => item.date);
+            const epsValues = data.eps_history.map(item => item.eps);
+
+            epsHistoryChart = new Chart(epsCtx, {
+                type: 'line',
+                data: {
+                    labels: epsLabels,
+                    datasets: [{
+                        label: 'Forward EPS Estimate',
+                        data: epsValues,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.1,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Historical Forward EPS Estimates (Last 2 Years)',
+                            font: { size: 16, weight: 'bold' }
+                        },
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'Forward EPS ($)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            },
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Rolling 6-Month Growth Rates
+            const growthCtx = document.getElementById('growthRatesChart').getContext('2d');
+            const growthLabels = data.growth_calculation.map(item => item.date);
+            const growthValues = data.growth_calculation.map(item => item.growth_rate);
+
+            // Calculate median for the horizontal line
+            const sortedGrowth = [...growthValues].sort((a, b) => a - b);
+            const median = sortedGrowth[Math.floor(sortedGrowth.length / 2)];
+
+            // Update median display
+            document.getElementById('medianValue').textContent = `${median.toFixed(1)}%`;
+
+            growthRatesChart = new Chart(growthCtx, {
+                type: 'bar',
+                data: {
+                    labels: growthLabels,
+                    datasets: [{
+                        label: '6-Month Growth Rate',
+                        data: growthValues,
+                        backgroundColor: growthValues.map(v => v >= 0 ? 'rgba(40, 167, 69, 0.6)' : 'rgba(220, 53, 69, 0.6)'),
+                        borderColor: growthValues.map(v => v >= 0 ? '#28a745' : '#dc3545'),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Rolling 6-Month EPS Growth Rates',
+                            font: { size: 16, weight: 'bold' }
+                        },
+                        legend: {
+                            display: false
+                        },
+                        annotation: {
+                            annotations: {
+                                medianLine: {
+                                    type: 'line',
+                                    yMin: median,
+                                    yMax: median,
+                                    borderColor: '#28a745',
+                                    borderWidth: 3,
+                                    borderDash: [5, 5],
+                                    label: {
+                                        display: true,
+                                        content: `Median: ${median.toFixed(1)}%`,
+                                        position: 'end'
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Growth Rate (%)'
+                            },
+                            grid: {
+                                color: function(context) {
+                                    if (context.tick.value === 0) {
+                                        return '#000';
+                                    }
+                                    return 'rgba(0, 0, 0, 0.1)';
+                                }
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            },
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    }
+                },
+                plugins: [{
+                    afterDraw: (chart) => {
+                        const ctx = chart.ctx;
+                        const yAxis = chart.scales.y;
+                        const xAxis = chart.scales.x;
+                        const yValue = yAxis.getPixelForValue(median);
+
+                        ctx.save();
+                        ctx.strokeStyle = '#28a745';
+                        ctx.lineWidth = 3;
+                        ctx.setLineDash([5, 5]);
+                        ctx.beginPath();
+                        ctx.moveTo(xAxis.left, yValue);
+                        ctx.lineTo(xAxis.right, yValue);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }]
+            });
+        }
+
+        // CIO Workflow Functions
+        function startCIOWorkflow() {
+            // Hide the CIO workflow section if it exists
+            const cioWorkflowEl = document.getElementById('cioWorkflow');
+            if (cioWorkflowEl) {
+                cioWorkflowEl.style.display = 'none';
+            }
+
+            // Show the breadcrumb
+            document.getElementById('breadcrumb').style.display = 'block';
+
+            // Prefill with MXWD Index as first step
+            document.getElementById('tickerInput').value = 'MXWD Index';
+
+            // Trigger analysis
+            analyzeStock();
+
+            // Scroll to input section
+            document.querySelector('.input-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function goToScanner() {
+            // Navigate to scanner page
+            window.location.href = '/scanner';
+        }
+
+        // ETF Workflow Functions
+        let etfHoldings = [];
+        let etfName = '';
+        let etfIndexTicker = '';
+
+        function startETFWorkflow(indexTicker, name, holdings) {
+            etfIndexTicker = indexTicker;
+            etfName = name;
+            etfHoldings = holdings;
+
+            // Hide the CIO workflow section if it exists
+            const cioWorkflowEl = document.getElementById('cioWorkflow');
+            if (cioWorkflowEl) {
+                cioWorkflowEl.style.display = 'none';
+            }
+
+            // Show ETF context banner
+            document.getElementById('etfContext').style.display = 'block';
+            document.getElementById('etfDisplayName').textContent = name;
+            document.getElementById('etfIndexDisplay').textContent = indexTicker;
+
+            // Update breadcrumb for ETF workflow
+            document.getElementById('breadcrumb').style.display = 'block';
+            document.getElementById('workflowLabel').textContent = 'ETF Workflow:';
+            document.getElementById('workflowLink').textContent = name;
+            document.getElementById('workflowLink').onclick = function() { window.location.href = '/'; return false; };
+
+            // Set the ticker to the underlying index
+            document.getElementById('tickerInput').value = indexTicker;
+
+            // Trigger analysis
+            analyzeStock();
+        }
+
+        function goToETFComparables() {
+            if (!etfHoldings || etfHoldings.length === 0) {
+                alert('No ETF holdings available');
+                return;
+            }
+
+            // Navigate to comparables page with ETF holdings
+            const holdingsParam = etfHoldings.join(',');
+            const url = `/dashboard?sector=${encodeURIComponent(etfIndexTicker)}&name=${encodeURIComponent(etfName + ' Holdings')}&tickers=${encodeURIComponent(holdingsParam)}`;
+            window.location.href = url;
+        }
+
+        // Check URL parameters on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const workflow = urlParams.get('workflow');
+            const ticker = urlParams.get('ticker');
+
+            if (workflow === 'cio') {
+                // Auto-start CIO workflow if URL parameter is present
+                startCIOWorkflow();
+            } else if (workflow === 'etf') {
+                // Auto-start ETF workflow
+                const etfNameParam = urlParams.get('etf_name') || ticker;
+                const holdingsParam = urlParams.get('holdings') || '';
+                const holdingsArray = holdingsParam ? holdingsParam.split(',') : [];
+                
+                startETFWorkflow(ticker, etfNameParam, holdingsArray);
+            } else if (ticker) {
+                // Auto-analyze if ticker is passed via URL
+                document.getElementById('tickerInput').value = ticker;
+                analyzeStock();
+            }
+        });
+    </script>
+</body>
+</html>
